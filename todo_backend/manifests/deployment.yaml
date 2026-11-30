@@ -15,7 +15,14 @@ spec:
     spec:
       containers:
         - name: todobackend
-          image: ipersids/todobackend:ex2.10
+          image: ipersids/todobackend:ex3.5-multiarch
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
           env:
             - name: PORT
               valueFrom:

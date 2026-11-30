@@ -22,7 +22,14 @@ spec:
 
       containers:
         - name: todoapp
-          image: ipersids/todoapp:ex2.10
+          image: ipersids/todoapp:ex3.5-multiarch
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
           volumeMounts:
             - name: shared-file
               mountPath: /usr/src/app/files

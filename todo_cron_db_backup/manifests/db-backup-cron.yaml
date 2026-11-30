@@ -17,6 +17,13 @@ spec:
           containers:
             - name: db-backup-task
               image: ipersids/todobackup:ex3.10-amd64
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
               command:
                 - /usr/local/bin/db-backup-task.sh
               env:

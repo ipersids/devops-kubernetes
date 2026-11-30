@@ -13,7 +13,14 @@ spec:
 
           containers:
             - name: create-wiki-reading-task
-              image: ipersids/todocron:ex2.9
+              image: ipersids/todocron:ex3.5-multiarch
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "32Mi"
+                limits:
+                  cpu: "250m"
+                  memory: "64Mi"
               command:
                 - /usr/local/bin/create-random-wiki-reading-task.sh
 
