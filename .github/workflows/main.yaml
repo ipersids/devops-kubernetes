@@ -103,6 +103,7 @@ jobs:
             kubectl apply -f -
 
       - name: Deploy App
+        working-directory: deploy/project
         run: |
           kubectl config set-context --current --namespace=$NAMESPACE
           kustomize edit set namespace $NAMESPACE
