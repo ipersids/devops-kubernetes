@@ -70,4 +70,3 @@ kubectl get pods --namespace monitoring
 kubectl port-forward --namespace monitoring svc/grafana 3000:80
 ```
 - Open Grafana on `http://localhost:3000`.
--
