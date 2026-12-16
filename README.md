@@ -2,91 +2,60 @@
 
 Submissions for the DevOps with Kubernetes course at the University of Helsinki
 
-## Setup
+## Local k3d setup
 
-#### 1. Install prerequisites
+**Prerequisites:**
 
 - Docker
 - [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 - [k3d](https://github.com/k3d-io/k3d#get)
-- [kubectx + kubens](https://github.com/ahmetb/kubectx) (optional)
 - [SOPS: Secrets OPerationS](https://github.com/getsops/sops)
+- [kubectx + kubens](https://github.com/ahmetb/kubectx) (optional)
 - [age: File encryption](https://github.com/FiloSottile/age) (optional)
 
-Verify the installation:
+**1. Create the cluster with the Traefik proxy disabled:**
 
 ```bash
-docker --version
-kubectl version --client
-k3d version
-sops --version --check-for-updates
+k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 --k3s-arg '--disable=traefik@server:0'
+kubectl config current-context      # expect k3d-k3s-default
 ```
 
-#### 2. Create a Kubernetes cluster
+**2. Install Envoy Gateway**
 
 ```bash
-k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
-# create folder for PersistentVolume
-docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube
+kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/download/v1.10.1/install.yaml
+kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=180s
 ```
 
-The manifests include a local `PersistentVolume` that is pinned to the first k3d agent node:
-
-```yaml
-k3d-k3s-default-agent-0
-```
-
-If your cluster/node names are different, update `manifests/persistentvolume.yaml` before applying it.
-
-#### 3. Apply manifests
+**3. Apply manifests using Kustomize**
 
 ```bash
-kubectl apply -f manifests/
-
+kubectl apply -k deploy/infra/k3d
 export SOPS_AGE_KEY_FILE=$(pwd)/secrets/key.txt
-sops --decrypt pingpong/manifests/enc/secret.enc.yaml | kubectl apply -f -
+sops --decrypt pingpong/manifests/enc/secret.enc.yaml     | kubectl apply -f -
 sops --decrypt todo_backend/manifests/enc/secret.enc.yaml | kubectl apply -f -
-
-kubectl apply -f todo_app/manifests/todoapp-config.yaml
-kubectl apply -f todo_app/manifests/persistentvolumeclaim.yaml
-kubectl apply -f todo_app/manifests
-
-kubectl apply -f todo_backend/manifests/todobackend-config.yaml
-kubectl apply -f todo_backend/manifests/database.yaml
-kubectl apply -f todo_backend/manifests
-
-kubectl apply -f log_output/manifests/logoutput-config.yaml
-kubectl apply -f log_output/manifests
-
-kubectl apply -f pingpong/manifests/pingpong-config.yaml
-kubectl apply -f pingpong/manifests/database.yaml
-kubectl apply -f pingpong/manifests
-
-kubectl apply -f todo_cron/manifests/todo-cron.yaml
+kubectl apply -k deploy/exercises
+kubectl apply -k deploy/project
 ```
 
-Check that the storage and pods are ready:
+Checks:
 
 ```bash
-kubectl get pv,pvc
-kubectl get pods
+kubectl get gateway -n exercises            # PROGRAMMED=True
+kubectl describe httproute -A | grep -A3 Conditions
+kubectl get pods,pvc -A | grep -E "project|exercises"
+curl -i localhost:8081/
+curl -i localhost:8081/logoutput
+curl -i localhost:8081/pingpong/pings
 ```
 
-The PVC should be `Bound` before the pods that mount it can start.
-
-#### 4. Access the applications
-
-```bash
-kubectl get svc,ing
-```
-
-Open the apps through Ingress:
+**4. Access the applications**
 
 - Todo app: <http://localhost:8081/>
 - Log output: <http://localhost:8081/logoutput>
 - Ping-pong: <http://localhost:8081/pingpong>
 
-#### 5. Enable monitoring using Grafana
+**5. Enable monitoring using Grafana**
 
 Follow the instructions in the [monitoring README](https://github.com/ipersids/devops-kubernetes/tree/main/monitoring/README.md).
 

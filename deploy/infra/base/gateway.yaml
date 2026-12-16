@@ -4,7 +4,7 @@ metadata:
   name: shared-gateway
   namespace: exercises
 spec:
-  gatewayClassName: gke-l7-global-external-managed
+  gatewayClassName: set-by-overlay
   listeners:
     - name: http
       protocol: HTTP

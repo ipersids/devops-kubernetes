@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: project
+
+resources:
+  - ../../todo_app/manifests/
+  - ../../todo_backend/manifests/
+  - ../../todo_cron/manifests/
+
+images:
+  - name: ipersids/todoapp
+    newTag: ex3.5-multiarch
+  - name: ipersids/todobackend
+    newTag: ex3.5-multiarch
+  - name: ipersids/todocron
+    newTag: ex3.5-multiarch
