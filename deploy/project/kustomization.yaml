@@ -10,8 +10,8 @@ resources:
 
 images:
   - name: ipersids/todoapp
-    newTag: ex3.5-multiarch
+    newTag: ex4.2-multiarch-v1
   - name: ipersids/todobackend
-    newTag: ex3.5-multiarch
+    newTag: ex4.2-multiarch
   - name: ipersids/todocron
     newTag: ex3.5-multiarch
