@@ -15,7 +15,13 @@ spec:
     spec:
       containers:
         - name: todobackend
-          image: ipersids/todobackend:ex3.5-multiarch
+          image: ipersids/todobackend:ex4.2-multiarch-v1
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3003
           resources:
             requests:
               cpu: "25m"

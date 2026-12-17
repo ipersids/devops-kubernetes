@@ -89,22 +89,18 @@ func main() {
 	defer db.Close()
 
 	if err := db.Ping(); err != nil {
-		log.Fatal().Err(err).Msg("failed to connect to database")
-	}
-
-	_, err = db.Exec(createTodosTable)
-	if err != nil {
-		log.Fatal().Err(err).Msg("failed to connect to database")
+		log.Error().Msg(err.Error())
+	} else {
+		log.Info().Msg("Connected to PostgreSQL")
 	}
 
 	app := store{db: db}
-
-	log.Info().Msg("Connected to PostgreSQL")
 
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /todos", app.handleTodos)
 	mux.HandleFunc("POST /todos", app.handleCreateTodo)
+	mux.HandleFunc("GET /healthz", app.handleHealthz)
 
 	addr := fmt.Sprintf(":%s", port)
 
@@ -178,6 +174,27 @@ func (s *store) handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusCreated)
 	logger(r, http.StatusCreated).Msg("successful request")
+}
+
+func (s *store) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 1*time.Second)
+	defer cancel()
+
+	err := s.db.PingContext(ctx)
+	if err != nil {
+		http.Error(w, "Healthz error", http.StatusInternalServerError)
+		log.Error().Msg(err.Error())
+		return
+	}
+
+	_, err = s.db.Exec(createTodosTable)
+	if err != nil {
+		http.Error(w, "Healthz error: creating todos table failed", http.StatusInternalServerError)
+		log.Error().Msg(err.Error())
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
 
 // Database

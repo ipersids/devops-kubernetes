@@ -46,7 +46,7 @@ func main() {
 		log.Fatal().Msg("Failed download image on start")
 	}
 
-	tmpl := template.Must(template.ParseFS(files, "templates/index.tmpl"))
+	tmpl := template.Must(template.ParseFS(files, "templates/*.tmpl"))
 
 	app := todoAppHandler{
 		volumeDir:      volumeDir,
@@ -65,6 +65,8 @@ func main() {
 	mux.HandleFunc("GET /", app.handleRoot)
 	mux.HandleFunc("POST /task", app.handleCreateTask)
 	mux.HandleFunc("GET /image", app.handleImage)
+	mux.HandleFunc("POST /break", app.handleBreak)
+	mux.HandleFunc("GET /healthz", app.handleHealthz)
 
 	addr := fmt.Sprintf(":%s", port)
 

@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"sync"
+	"sync/atomic"
 	"text/template"
 	"time"
 
@@ -30,6 +31,11 @@ type pageData struct {
 	BackendURL string
 }
 
+type errorPageData struct {
+	Title   string
+	Message string
+}
+
 type todoAppHandler struct {
 	volumeDir      string
 	imageName      string
@@ -37,6 +43,7 @@ type todoAppHandler struct {
 	mu             sync.Mutex
 	refreshing     bool
 	todoBackendURL string
+	broken         atomic.Bool
 }
 
 func (tdh *todoAppHandler) handleImage(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +83,11 @@ func (tdh *todoAppHandler) handleImage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (tdh *todoAppHandler) handleRoot(w http.ResponseWriter, r *http.Request) {
+	if tdh.broken.Load() {
+		tdh.renderError(w, r)
+		return
+	}
+
 	resp, err := http.Get(tdh.todoBackendURL + "/todos")
 	if err != nil {
 		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to send request")
@@ -106,7 +118,7 @@ func (tdh *todoAppHandler) handleRoot(w http.ResponseWriter, r *http.Request) {
 		BackendURL: tdh.todoBackendURL,
 	}
 
-	if err := tdh.tmpl.Execute(w, data); err != nil {
+	if err := tdh.tmpl.ExecuteTemplate(w, "index.tmpl", data); err != nil {
 		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to execute template")
 		return
 	}
@@ -151,6 +163,39 @@ func (tdh *todoAppHandler) handleCreateTask(w http.ResponseWriter, r *http.Reque
 
 	logger(r, http.StatusSeeOther).Msg("task created, redirecting to main page")
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (tdh *todoAppHandler) handleBreak(w http.ResponseWriter, r *http.Request) {
+	tdh.broken.Store(true)
+
+	logger(r, http.StatusSeeOther).Msg("app broken on purpose")
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (tdh *todoAppHandler) renderError(w http.ResponseWriter, r *http.Request) {
+	data := errorPageData{
+		Title:   "Something broke",
+		Message: "The app is not healthy. Kubernetes will restart it in a few seconds.",
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusServiceUnavailable)
+	if err := tdh.tmpl.ExecuteTemplate(w, "error.tmpl", data); err != nil {
+		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to execute template")
+		return
+	}
+
+	logger(r, http.StatusServiceUnavailable).Msg("error page shown")
+}
+
+func (tdh *todoAppHandler) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	if tdh.broken.Load() {
+		logger(r, http.StatusInternalServerError).Msg("Healthz failed: app broken on purpose")
+		http.Error(w, "Healthz error", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
 
 // HELPERS

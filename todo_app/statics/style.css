@@ -52,6 +52,49 @@ h1 {
   margin: 12px 0 30px;
 }
 
+.break-form {
+  display: flex;
+  justify-content: flex-end;
+  margin: -14px 0 26px;
+}
+
+#break-app {
+  padding: 8px 16px;
+  color: #a5492f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid #e3b8a8;
+  border-radius: 999px;
+  background: #fbf1ec;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+#break-app:hover {
+  color: white;
+  border-color: #a5492f;
+  background: #a5492f;
+}
+
+#break-app:focus-visible {
+  outline: 2px solid #a5492f;
+  outline-offset: 2px;
+}
+
+.card a {
+  color: #4c6b4f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.card a:hover {
+  text-decoration: underline;
+}
+
 .add-form {
   display: flex;
   gap: 10px;

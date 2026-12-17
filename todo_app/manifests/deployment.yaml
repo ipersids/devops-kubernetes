@@ -22,7 +22,19 @@ spec:
 
       containers:
         - name: todoapp
-          image: ipersids/todoapp:ex3.5-multiarch
+          image: ipersids/todoapp:ex4.2-multiarch
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3000
+          livenessProbe:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3000
           resources:
             requests:
               cpu: "25m"
