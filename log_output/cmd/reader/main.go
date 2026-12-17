@@ -17,6 +17,7 @@ type LogoutputHandler struct {
 	getPingsURL  string
 	msgENV       string
 	infoFilePath string
+	client       *http.Client
 }
 
 func main() {
@@ -53,10 +54,12 @@ func main() {
 		getPingsURL:  getPingsURL,
 		msgENV:       msgENV,
 		infoFilePath: infoFilePath,
+		client:       &http.Client{Timeout: 5 * time.Second},
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/logoutput", app.handleLogoutput)
+	mux.HandleFunc("GET /logoutput", app.handleLogoutput)
+	mux.HandleFunc("GET /healthz", app.handleHealthz)
 
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -107,13 +110,19 @@ func (lh *LogoutputHandler) handleLogoutput(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	resp, err := http.Get(lh.getPingsURL)
-	if err != nil || resp.StatusCode != http.StatusOK {
+	resp, err := lh.getPings(r.Context())
+	if err != nil {
 		log.Printf("Fetching pings failed: error: %v", err)
 		http.Error(w, "Pingpong service is not available", http.StatusInternalServerError)
 		return
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("Fetching pings got unexpected status code: %d", resp.StatusCode)
+		http.Error(w, "Pingpong service is not available", http.StatusInternalServerError)
+		return
+	}
 
 	pongsData, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -128,4 +137,28 @@ func (lh *LogoutputHandler) handleLogoutput(w http.ResponseWriter, r *http.Reque
 		log.Printf("writing response: %v", err)
 	}
 	fmt.Print(message)
+}
+
+func (lh *LogoutputHandler) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	resp, err := lh.getPings(r.Context())
+	if err != nil {
+		log.Printf("Healthz check for pingpong failed: error: %v", err)
+		http.Error(w, "Healthz error", http.StatusInternalServerError)
+		return
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("Healthz check got unexpected status code: %d", resp.StatusCode)
+		http.Error(w, "Healthz error", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (lh *LogoutputHandler) getPings(ctx context.Context) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, lh.getPingsURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	return lh.client.Do(req)
 }

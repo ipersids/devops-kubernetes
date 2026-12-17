@@ -15,7 +15,13 @@ spec:
     spec:
       containers:
         - name: pingpong
-          image: ipersids/pingpong:ex3.4-multiarch
+          image: ipersids/pingpong:ex4.1-multiarch-v2
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3002
           env:
             - name: PORT
               valueFrom:
