@@ -99,6 +99,7 @@ Follow the instructions in the [monitoring README](https://github.com/ipersids/d
 | [3.11](https://github.com/ipersids/devops-kubernetes/tree/main/todo_backend) | [release 3.11](https://github.com/ipersids/devops-kubernetes/tree/3.11.11) | Set sensible resource requests and limits for the project. |  
 | [3.12](https://github.com/ipersids/devops-kubernetes/tree/main/assets/gke-logs-small.jpg) | [3.12](https://github.com/ipersids/devops-kubernetes/tree/3.12) | Add to your repository a picture of the logs when a new todo is created using Kubernetes Engine Monitoring. |  
 | [4.1](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.1](https://github.com/ipersids/devops-kubernetes/tree/4.1) | Create a ReadinessProbe for the Ping-pong application and and another ReadinessProbe for Log output application. |  
+| [4.2](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.2](https://github.com/ipersids/devops-kubernetes/tree/4.2) | Create the required probes and endpoint for todo project. Add a button to your app that can be used to "break" the app. Ensure that once you "break" the app, the pod will be restarted soon and the app becomes healthy again. |  
 
 <a id="DBaaS-vs-DIY"></a>
 ## DBaaS vs DIY
