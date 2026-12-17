@@ -36,7 +36,14 @@ spec:
               value: "/usr/src/app/files/log.txt"
 
         - name: logoutput-reader
-          image: ipersids/logoutput-reader:ex3.2-multiarch
+          image: ipersids/logoutput-reader:ex4.1-multiarch-v2
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 2
+            httpGet:
+              path: /healthz
+              port: 3001
           volumeMounts:
             - name: shared-data
               mountPath: /usr/src/app/files

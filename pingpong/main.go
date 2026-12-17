@@ -64,21 +64,17 @@ func main() {
 	defer db.Close()
 
 	if err := db.Ping(); err != nil {
-		log.Fatal(err)
-	}
-
-	_, err = db.Exec(createPingsTable)
-	if err != nil {
-		log.Fatal(err)
+		log.Println(err)
+	} else {
+		log.Println("Connected to PostgreSQL")
 	}
 
 	app := store{db: db}
 
-	log.Println("Connected to PostgreSQL")
-
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", app.handleRoot)
 	mux.HandleFunc("GET /pings", app.handlePings)
+	mux.HandleFunc("GET /healthz", app.handleHealthz)
 
 	addr := fmt.Sprintf(":%s", port)
 
@@ -144,4 +140,25 @@ func (s *store) handlePings(w http.ResponseWriter, r *http.Request) {
 		log.Printf("writing response: %v", err)
 	}
 	fmt.Printf("%s -> %d\n", r.Pattern, count)
+}
+
+func (s *store) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 1*time.Second)
+	defer cancel()
+
+	err := s.db.PingContext(ctx)
+	if err != nil {
+		http.Error(w, "Healthz error", http.StatusInternalServerError)
+		log.Println(err)
+		return
+	}
+
+	_, err = s.db.Exec(createPingsTable)
+	if err != nil {
+		http.Error(w, "Healthz error: creating pings table failed", http.StatusInternalServerError)
+		log.Println(err)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
