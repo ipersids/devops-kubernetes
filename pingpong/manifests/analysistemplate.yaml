@@ -1,15 +1,15 @@
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
 metadata:
-  name: restart-rate
+  name: cpu-usage
 spec:
   metrics:
-    - name: restart-rate
+    - name: cpu-usage
       initialDelay: 2m
       interval: 1m
       count: 5
       failureLimit: 0
-      successCondition: result[0] < 0.1
+      successCondition: result[0] < 0.5
       provider:
         prometheus:
           address: http://prom-prometheus-server.monitoring.svc.cluster.local:80

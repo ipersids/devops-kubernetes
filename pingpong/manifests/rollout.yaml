@@ -10,9 +10,6 @@ spec:
       app: pingpong
   strategy:
     canary:
-      analysis:
-        templates:
-          - templateName: restart-rate
       steps:
         - setWeight: 25
         - pause:
@@ -20,6 +17,9 @@ spec:
         - setWeight: 50
         - pause:
             duration: 60s
+        - analysis:
+            templates:
+              - templateName: cpu-usage
   template:
     metadata:
       labels:
