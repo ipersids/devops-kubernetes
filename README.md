@@ -100,9 +100,11 @@ Follow the instructions in the [monitoring README](https://github.com/ipersids/d
 | [3.12](https://github.com/ipersids/devops-kubernetes/tree/main/assets/gke-logs-small.jpg) | [3.12](https://github.com/ipersids/devops-kubernetes/tree/3.12) | Add to your repository a picture of the logs when a new todo is created using Kubernetes Engine Monitoring. |  
 | [4.1](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.1](https://github.com/ipersids/devops-kubernetes/tree/4.1) | Create a ReadinessProbe for the Ping-pong application and and another ReadinessProbe for Log output application. |  
 | [4.2](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.2](https://github.com/ipersids/devops-kubernetes/tree/4.2) | Create the required probes and endpoint for todo project. Add a button to your app that can be used to "break" the app. Ensure that once you "break" the app, the pod will be restarted soon and the app becomes healthy again. |  
+| [4.3](#ex-4-3) | [4.3](https://github.com/ipersids/devops-kubernetes/tree/4.3) | Start now Prometheus with Helm, and use port-forward to access the GUI websit. Write a query that shows the number of pods created by StatefulSets in *prometheus* namespace. For the above setup the Value should be 3 different pods. |    
 
-<a id="DBaaS-vs-DIY"></a>
-## DBaaS vs DIY
+
+<details>
+  <summary><a id="DBaaS-vs-DIY"></a><b>3.9: DBaaS vs DIY</b></summary>
 
 Database-as-a-service (DBaaS) is a managed database model provided as a service. DBaaS typically runs on a cloud computing platform and allows users to pay a cloud provider for database services and computing resources. This helps users focus more on development and outsource database management to the provider’s team.
 
@@ -134,3 +136,24 @@ This gives the business more control over database infrastructure, versions, ext
 However, this control comes with additional responsibilities. Infrastructure costs may be lower, but the overall cost includes engineering time and ongoing operational work. Updates, failures and recovery can take time away from developing the core product. The team also needs to test backups and failure scenarios regularly, because running the database successfully does not guarantee that its data can be recovered after a problem.
 
 **Which approach works better depends on business needs**. Small startups may choose the DBaaS model because of limited team size and the need for fast development. Other companies with high database costs, specific technical needs or strict "no third-party" requirements for data storage may consider a self-hosted database a better choice. Both options should be compared based on the required level of control, total costs and the team’s ability to manage the database.
+
+</details>
+
+
+<details>
+  <summary><a id="ex-4-3"></a><b>4.3: Prometheus query</b></summary>
+
+
+**Exercise:** Write a query that shows the number of pods created by StatefulSets in prometheus namespace. For the above setup the Value should be 3 different pods.
+
+**Solution:**  
+
+```promql
+count(kube_pod_info{namespace="monitoring", created_by_kind="StatefulSet"})
+```
+
+Prometheus runs in the `monitoring` namespace, so the query filters on `namespace="monitoring"`:
+
+<img src="assets/prometheus-query-4.3.png" alt="Prometheus query" width="600">
+
+</details>
