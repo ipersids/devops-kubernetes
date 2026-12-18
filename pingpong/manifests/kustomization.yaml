@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - pingpong-config.yaml
   - database.yaml
-  - deployment.yaml
+  - rollout.yaml
+  - analysistemplate.yaml
   - service.yaml
   - route.yaml

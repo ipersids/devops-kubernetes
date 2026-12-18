@@ -10,6 +10,7 @@ Submissions for the DevOps with Kubernetes course at the University of Helsinki
 - [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 - [k3d](https://github.com/k3d-io/k3d#get)
 - [SOPS: Secrets OPerationS](https://github.com/getsops/sops)
+- [Argo Rollouts kubectl plugin](https://argo-rollouts.readthedocs.io/en/stable/installation/#kubectl-plugin-installation)
 - [kubectx + kubens](https://github.com/ahmetb/kubectx) (optional)
 - [age: File encryption](https://github.com/FiloSottile/age) (optional)
 
@@ -20,11 +21,17 @@ k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 
 kubectl config current-context      # expect k3d-k3s-default
 ```
 
-**2. Install Envoy Gateway**
+**2. Install Envoy Gateway and Argo Rollouts**
 
 ```bash
 kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/download/v1.10.1/install.yaml
 kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=180s
+```
+
+```bash
+kubectl create namespace argo-rollouts
+kubectl apply -n argo-rollouts --server-side -f https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/install.yaml
+kubectl -n argo-rollouts rollout status deployment/argo-rollouts --timeout=180s
 ```
 
 **3. Apply manifests using Kustomize**
@@ -47,6 +54,7 @@ kubectl get pods,pvc -A | grep -E "project|exercises"
 curl -i localhost:8081/
 curl -i localhost:8081/logoutput
 curl -i localhost:8081/pingpong/pings
+kubectl argo rollouts get rollout pingpong-dep -n exercises   # Healthy
 ```
 
 **4. Access the applications**
@@ -98,9 +106,10 @@ Follow the instructions in the [monitoring README](https://github.com/ipersids/d
 | [3.10](https://github.com/ipersids/devops-kubernetes/tree/main/todo_cron_db_backup) | [3.10](https://github.com/ipersids/devops-kubernetes/tree/3.10) | Create a CronJob that makes a backup of your todo database (once per 24 hours) and saves it to Google Object Storage. |
 | [3.11](https://github.com/ipersids/devops-kubernetes/tree/main/todo_backend) | [release 3.11](https://github.com/ipersids/devops-kubernetes/tree/3.11.11) | Set sensible resource requests and limits for the project. |  
 | [3.12](https://github.com/ipersids/devops-kubernetes/tree/main/assets/gke-logs-small.jpg) | [3.12](https://github.com/ipersids/devops-kubernetes/tree/3.12) | Add to your repository a picture of the logs when a new todo is created using Kubernetes Engine Monitoring. |  
-| [4.1](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.1](https://github.com/ipersids/devops-kubernetes/tree/4.1) | Create a ReadinessProbe for the Ping-pong application and and another ReadinessProbe for Log output application. |  
+| [4.1](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.1](https://github.com/ipersids/devops-kubernetes/tree/4.1) | Create a ReadinessProbe for the Ping-pong application and another ReadinessProbe for Log output application. |  
 | [4.2](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.2](https://github.com/ipersids/devops-kubernetes/tree/4.2) | Create the required probes and endpoint for todo project. Add a button to your app that can be used to "break" the app. Ensure that once you "break" the app, the pod will be restarted soon and the app becomes healthy again. |  
-| [4.3](#ex-4-3) | [4.3](https://github.com/ipersids/devops-kubernetes/tree/4.3) | Start now Prometheus with Helm, and use port-forward to access the GUI websit. Write a query that shows the number of pods created by StatefulSets in *prometheus* namespace. For the above setup the Value should be 3 different pods. |    
+| [4.3](#ex-4-3) | [4.3](https://github.com/ipersids/devops-kubernetes/tree/4.3) | Start now Prometheus with Helm, and use port-forward to access the GUI website. Write a query that shows the number of pods created by StatefulSets in *prometheus* namespace. For the above setup the Value should be 3 different pods. |    
+| [4.4](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.4](https://github.com/ipersids/devops-kubernetes/tree/4.4) | Create an AnalysisTemplate for the Pingpong app that will follow the CPU usage of all containers in the namespace. If the CPU usage rate sum for the namespace increases above a set value (you may choose a good hardcoded value) within 5 minutes, revert the update. |    
 
 
 <details>
