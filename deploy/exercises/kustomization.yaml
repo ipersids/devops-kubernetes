@@ -13,4 +13,4 @@ images:
   - name: ipersids/logoutput-reader
     newTag: ex4.1-multiarch-v2
   - name: ipersids/pingpong
-    newTag: ex4.1-multiarch-v2
+    newTag: ex4.4-multiarch

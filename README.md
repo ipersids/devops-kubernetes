@@ -20,7 +20,7 @@ k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 
 kubectl config current-context      # expect k3d-k3s-default
 ```
 
-**2. Install Envoy Gateway and Argo Rollout**
+**2. Install Envoy Gateway and Argo Rollouts**
 
 ```bash
 kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/download/v1.10.1/install.yaml
@@ -30,7 +30,9 @@ kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeou
 ```bash
 kubectl create namespace argo-rollouts
 kubectl apply -n argo-rollouts --server-side -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
- kubectl -n argo-rollouts rollout status deploy/argo-rollouts --timeout=180s
+
+# brew install argoproj/tap/kubectl-argo-rollouts
+# kubectl -n argo-rollouts rollout status deploy/argo-rollouts --timeout=180s
 ```
 
 **3. Apply manifests using Kustomize**
