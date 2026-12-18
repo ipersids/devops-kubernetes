@@ -143,13 +143,16 @@ However, this control comes with additional responsibilities. Infrastructure cos
 <details>
   <summary><a id="ex-4-3"></a><b>4.3: Prometheus query</b></summary>
 
-Exercise: Write a query that shows the number of pods created by StatefulSets in prometheus namespace. For the above setup the Value should be 3 different pods.
 
-Solution:
+**Exercise:** Write a query that shows the number of pods created by StatefulSets in prometheus namespace. For the above setup the Value should be 3 different pods.
+
+**Solution:**  
+
 ```promql
 count(kube_pod_info{namespace="monitoring", created_by_kind="StatefulSet"})
 ```
-Prometheus runs in the monitoring namespace, so the query filters on namespace="monitoring
+
+Prometheus runs in the `monitoring` namespace, so the query filters on `namespace="monitoring"`:
 
 <img src="assets/prometheus-query-4.3.png" alt="Prometheus query" width="600">
 
