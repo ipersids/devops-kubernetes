@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -40,12 +41,19 @@ WHERE NOT EXISTS (SELECT 1 FROM todos);
 `
 
 const selectTasks = `
-SELECT id, title, completed FROM todos;
+SELECT id, title, completed FROM todos ORDER BY created_at, id;
 `
 
 const insertTask = `
 INSERT INTO todos (title)
 VALUES ($1)
+`
+
+const updateTodoStatus = `
+UPDATE todos
+SET completed = $2
+WHERE id = $1
+RETURNING id, title, completed;
 `
 
 // end SQL
@@ -62,6 +70,10 @@ type todo struct {
 
 type todoRequest struct {
 	Title string `json:"title"`
+}
+
+type todoStatusRequest struct {
+	Completed *bool `json:"completed"`
 }
 
 type todoResponse struct {
@@ -100,6 +112,7 @@ func main() {
 
 	mux.HandleFunc("GET /todos", app.handleTodos)
 	mux.HandleFunc("POST /todos", app.handleCreateTodo)
+	mux.HandleFunc("PUT /todos/{id}", app.handleUpdateStatusTodo)
 	mux.HandleFunc("GET /healthz", app.handleHealthz)
 
 	addr := fmt.Sprintf(":%s", port)
@@ -195,6 +208,48 @@ func (s *store) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func (s *store) handleUpdateStatusTodo(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		logger(r, http.StatusBadRequest).Err(err).Msg("invalid todo id")
+		http.Error(w, "Invalid todo id", http.StatusBadRequest)
+		return
+	}
+
+	var req todoStatusRequest
+	r.Body = http.MaxBytesReader(w, r.Body, 1024)
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Completed == nil {
+		logger(r, http.StatusBadRequest).Err(err).Msg("invalid request body")
+		http.Error(w, `Body must be JSON: {"completed": true|false}`, http.StatusBadRequest)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	var t todo
+	err = s.db.QueryRowContext(ctx, updateTodoStatus, id, *req.Completed).Scan(&t.ID, &t.Title, &t.Completed)
+	if errors.Is(err, sql.ErrNoRows) {
+		logger(r, http.StatusNotFound).Msg("todo not found")
+		http.Error(w, "Todo not found", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to update todo status")
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(t); err != nil {
+		log.Error().Err(err).Msg("failed encode response")
+		return
+	}
+
+	logger(r, http.StatusOK).Msg("successful request")
 }
 
 // Database

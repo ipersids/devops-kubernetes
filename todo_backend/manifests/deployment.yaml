@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todobackend
-          image: ipersids/todobackend:ex4.2-multiarch-v1
+          image: ipersids/todobackend:ex4.5-multiarch-v1
           readinessProbe:
             initialDelaySeconds: 10
             periodSeconds: 5

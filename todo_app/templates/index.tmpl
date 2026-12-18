@@ -51,7 +51,7 @@
         {{range .Todos}}
         <li>
           <label>
-            <input type="checkbox" {{if .Completed}}checked{{end}} />
+            <input type="checkbox" class="todo-status" data-id="{{.ID}}" {{if .Completed}}checked{{end}} />
             <span>{{.Title}}</span>
           </label>
         </li>
@@ -59,6 +59,26 @@
         <li class="empty">Nothing here—enjoy the quiet.</li>
         {{end}}
       </ul>
+
+      <script>
+        document.querySelectorAll(".todo-status").forEach((checkbox) => {
+          checkbox.addEventListener("change", async () => {
+            checkbox.disabled = true;
+            try {
+              const resp = await fetch(`/todos/${checkbox.dataset.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ completed: checkbox.checked }),
+              });
+              if (!resp.ok) throw new Error(resp.status);
+            } catch {
+              checkbox.checked = !checkbox.checked;
+            } finally {
+              checkbox.disabled = false;
+            }
+          });
+        });
+      </script>
 
       <footer>{{len .Todos}} tasks</footer>
     </main>

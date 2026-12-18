@@ -64,6 +64,7 @@ func main() {
 	mux.Handle("GET /statics/", http.FileServerFS(files))
 	mux.HandleFunc("GET /", app.handleRoot)
 	mux.HandleFunc("POST /task", app.handleCreateTask)
+	mux.HandleFunc("PUT /todos/{id}", app.handleUpdateTodoStatus)
 	mux.HandleFunc("GET /image", app.handleImage)
 	mux.HandleFunc("POST /break", app.handleBreak)
 	mux.HandleFunc("GET /healthz", app.handleHealthz)

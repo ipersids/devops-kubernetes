@@ -165,6 +165,38 @@ func (tdh *todoAppHandler) handleCreateTask(w http.ResponseWriter, r *http.Reque
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+func (tdh *todoAppHandler) handleUpdateTodoStatus(w http.ResponseWriter, r *http.Request) {
+	req, err := http.NewRequestWithContext(
+		r.Context(),
+		http.MethodPut,
+		tdh.todoBackendURL+"/todos/"+url.PathEscape(r.PathValue("id")),
+		http.MaxBytesReader(w, r.Body, 1024),
+	)
+	if err != nil {
+		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to build backend request")
+		http.Error(w, "Something went wrong", http.StatusInternalServerError)
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		logger(r, http.StatusBadGateway).Err(err).Msg("backend unavailable")
+		http.Error(w, "backend unavailable", http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+
+	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
+	w.WriteHeader(resp.StatusCode)
+	if _, err := io.Copy(w, resp.Body); err != nil {
+		logger(r, resp.StatusCode).Err(err).Msg("failed to copy backend response")
+		return
+	}
+
+	logger(r, resp.StatusCode).Msg("todo status update forwarded")
+}
+
 func (tdh *todoAppHandler) handleBreak(w http.ResponseWriter, r *http.Request) {
 	tdh.broken.Store(true)
 
