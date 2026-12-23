@@ -126,6 +126,7 @@ Follow the instructions in the [monitoring README](https://github.com/ipersids/d
 | [4.3](#ex-4-3) | [4.3](https://github.com/ipersids/devops-kubernetes/tree/4.3) | Start now Prometheus with Helm, and use port-forward to access the GUI website. Write a query that shows the number of pods created by StatefulSets in *prometheus* namespace. For the above setup the Value should be 3 different pods. |    
 | [4.4](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.4](https://github.com/ipersids/devops-kubernetes/tree/4.4) | Create an AnalysisTemplate for the Pingpong app that will follow the CPU usage of all containers in the namespace. If the CPU usage rate sum for the namespace increases above a set value (you may choose a good hardcoded value) within 5 minutes, revert the update. |    
 | [4.5](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.5](https://github.com/ipersids/devops-kubernetes/tree/4.5) | Add `PUT request to /todos/<id>` to the project. |    
+| [4.6](https://github.com/ipersids/devops-kubernetes/tree/main/broadcaster) | [4.6](https://github.com/ipersids/devops-kubernetes/tree/4.6) | Create a separate "broadcaster" service that sends todo status messages from NATS to Discord. It must scale to 6 replicas without sending duplicates. |    
 
 
 <details>
