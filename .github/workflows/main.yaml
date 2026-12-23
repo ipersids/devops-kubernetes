@@ -52,6 +52,7 @@ jobs:
           echo "IMAGE_TAG_APP=$REGISTRY/$PROJECT_ID/$REPOSITORY/todoapp:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
           echo "IMAGE_TAG_BACKEND=$REGISTRY/$PROJECT_ID/$REPOSITORY/todobackend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
           echo "IMAGE_TAG_CRON=$REGISTRY/$PROJECT_ID/$REPOSITORY/todocron:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "IMAGE_TAG_BROADCASTER=$REGISTRY/$PROJECT_ID/$REPOSITORY/broadcaster:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
 
       - name: Build App image
         working-directory: ./todo_app
@@ -65,11 +66,16 @@ jobs:
         working-directory: ./todo_cron
         run: docker build --tag $IMAGE_TAG_CRON .
 
+      - name: Build Broadcaster image
+        working-directory: ./broadcaster
+        run: docker build --tag $IMAGE_TAG_BROADCASTER .
+
       - name: Publish images
         run: |
           docker push $IMAGE_TAG_APP
           docker push $IMAGE_TAG_BACKEND
           docker push $IMAGE_TAG_CRON
+          docker push $IMAGE_TAG_BROADCASTER
 
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
@@ -110,8 +116,10 @@ jobs:
           kustomize edit set image $REPOSITORY/todoapp=$IMAGE_TAG_APP
           kustomize edit set image $REPOSITORY/todobackend=$IMAGE_TAG_BACKEND
           kustomize edit set image $REPOSITORY/todocron=$IMAGE_TAG_CRON
+          kustomize edit set image $REPOSITORY/broadcaster=$IMAGE_TAG_BROADCASTER
           kustomize build . | kubectl apply -f -
           kubectl rollout status deployment/todoapp-dep
           kubectl rollout status deployment/todobackend-dep
+          kubectl rollout status deployment/broadcaster-dep --timeout=180s
           kubectl get cronjob todo-cron
           kubectl get services -o wide
