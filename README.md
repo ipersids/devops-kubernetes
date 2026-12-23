@@ -11,7 +11,7 @@ Submissions for the DevOps with Kubernetes course at the University of Helsinki
 - [k3d](https://github.com/k3d-io/k3d#get)
 - [SOPS: Secrets OPerationS](https://github.com/getsops/sops)
 - [Argo Rollouts kubectl plugin](https://argo-rollouts.readthedocs.io/en/stable/installation/#kubectl-plugin-installation)
-- [NATS](https://github.com/nats-io/k8s)
+- [Helm](https://helm.sh/docs/intro/install/)
 - [kubectx + kubens](https://github.com/ahmetb/kubectx) (optional)
 - [age: File encryption](https://github.com/FiloSottile/age) (optional)
 
@@ -54,6 +54,7 @@ kubectl apply -k deploy/infra/k3d
 export SOPS_AGE_KEY_FILE=$(pwd)/secrets/key.txt
 sops --decrypt pingpong/manifests/enc/secret.enc.yaml     | kubectl apply -f -
 sops --decrypt todo_backend/manifests/enc/secret.enc.yaml | kubectl apply -f -
+sops --decrypt broadcaster/manifests/enc/secret.enc.yaml  | kubectl apply -f -
 kubectl apply -k deploy/exercises
 kubectl apply -k deploy/project
 ```
@@ -68,6 +69,7 @@ curl -i localhost:8081/
 curl -i localhost:8081/logoutput
 curl -i localhost:8081/pingpong/pings
 kubectl argo rollouts get rollout pingpong-dep -n exercises   # Healthy
+kubectl get pods -n project -l app=broadcaster   # 6/6 Running
 ```
 
 **4. Access the applications**
