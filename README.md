@@ -11,6 +11,7 @@ Submissions for the DevOps with Kubernetes course at the University of Helsinki
 - [k3d](https://github.com/k3d-io/k3d#get)
 - [SOPS: Secrets OPerationS](https://github.com/getsops/sops)
 - [Argo Rollouts kubectl plugin](https://argo-rollouts.readthedocs.io/en/stable/installation/#kubectl-plugin-installation)
+- [NATS](https://github.com/nats-io/k8s)
 - [kubectx + kubens](https://github.com/ahmetb/kubectx) (optional)
 - [age: File encryption](https://github.com/FiloSottile/age) (optional)
 
@@ -21,17 +22,29 @@ k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 
 kubectl config current-context      # expect k3d-k3s-default
 ```
 
-**2. Install Envoy Gateway and Argo Rollouts**
+**2. Install Envoy Gateway, Argo Rollouts and NATS**
 
+Envoy Gateway:
 ```bash
 kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/download/v1.10.1/install.yaml
 kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=180s
 ```
 
+Argo Rollouts:
 ```bash
 kubectl create namespace argo-rollouts
 kubectl apply -n argo-rollouts --server-side -f https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/install.yaml
 kubectl -n argo-rollouts rollout status deployment/argo-rollouts --timeout=180s
+```
+
+NATS:
+```bash
+helm repo add nats https://nats-io.github.io/k8s/helm/charts/
+helm repo update
+helm upgrade --install my-nats nats/nats \
+  --namespace nats \
+  --create-namespace \
+  --set promExporter.enabled=true
 ```
 
 **3. Apply manifests using Kustomize**
