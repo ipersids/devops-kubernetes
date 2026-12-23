@@ -17,3 +17,66 @@ datasources:
           httpHeaderName1: X-Scope-OrgID
         secureJsonData:
           httpHeaderValue1: "1"
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: default
+        orgId: 1
+        folder: ""
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+dashboards:
+  default:
+    nats-overview:
+      json: |
+        {
+          "title": "NATS Overview",
+          "uid": "nats-overview",
+          "schemaVersion": 42,
+          "timezone": "browser",
+          "time": { "from": "now-6h", "to": "now" },
+          "panels": [
+            {
+              "id": 1,
+              "type": "stat",
+              "title": "NATS Target Up",
+              "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+              "options": { "colorMode": "value", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+              "targets": [{ "refId": "A", "expr": "up{job=\"nats\"}", "legendFormat": "__auto" }]
+            },
+            {
+              "id": 2,
+              "type": "stat",
+              "title": "Connections",
+              "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+              "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+              "targets": [{ "refId": "A", "expr": "sum(nats_varz_connections)", "legendFormat": "__auto" }]
+            },
+            {
+              "id": 3,
+              "type": "timeseries",
+              "title": "Byte Throughput",
+              "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+              "targets": [
+                { "refId": "A", "expr": "rate(nats_varz_in_bytes[5m])", "legendFormat": "in B/s" },
+                { "refId": "B", "expr": "rate(nats_varz_out_bytes[5m])", "legendFormat": "out B/s" }
+              ]
+            },
+            {
+              "id": 4,
+              "type": "timeseries",
+              "title": "Message throughput",
+              "gridPos": { "h": 7, "w": 24, "x": 0, "y": 6 },
+              "targets": [
+                { "refId": "A", "expr": "rate(nats_varz_in_msgs[5m])", "legendFormat": "in msgs/s" },
+                { "refId": "B", "expr": "rate(nats_varz_out_msgs[5m])", "legendFormat": "out msgs/s" }
+              ]
+            }
+          ]
+        }
