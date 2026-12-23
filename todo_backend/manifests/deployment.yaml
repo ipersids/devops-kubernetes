@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todobackend
-          image: ipersids/todobackend:ex4.5-multiarch-v1
+          image: ipersids/todobackend:ex4.6-multiarch-v1
           readinessProbe:
             initialDelaySeconds: 10
             periodSeconds: 5
@@ -62,6 +62,8 @@ spec:
                   key: POSTGRES_PASSWORD
             - name: DB_URL
               value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)"
+            - name: NATS_URL
+              value: nats://my-nats.nats.svc.cluster.local:4222
           ports:
             - name: http
               containerPort: 3003

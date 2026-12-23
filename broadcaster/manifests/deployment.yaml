@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: broadcaster-dep
+  namespace: project
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: broadcaster
+  template:
+    metadata:
+      labels:
+        app: broadcaster
+    spec:
+      containers:
+        - name: broadcaster
+          image: ipersids/broadcaster:ex4.6-multiarch
+          readinessProbe:
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            httpGet:
+              path: /healthz
+              port: 3015
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+          env:
+            - name: PORT
+              value: "3015"
+            - name: DISCORD_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: broadcaster-secret
+                  key: DISCORD_WEBHOOK_URL
+                  optional: true
+            - name: NATS_URL
+              value: nats://my-nats.nats.svc.cluster.local:4222
+          ports:
+            - name: http
+              containerPort: 3015

@@ -7,11 +7,14 @@ resources:
   - ../../todo_app/manifests/
   - ../../todo_backend/manifests/
   - ../../todo_cron/manifests/
+  - ../../broadcaster/manifests/
 
 images:
   - name: ipersids/todoapp
     newTag: ex4.5-multiarch
   - name: ipersids/todobackend
-    newTag: ex4.5-multiarch-v1
+    newTag: ex4.6-multiarch-v1
   - name: ipersids/todocron
     newTag: ex3.5-multiarch
+  - name: ipersids/broadcaster
+    newTag: ex4.6-multiarch

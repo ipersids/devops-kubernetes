@@ -16,6 +16,8 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
+	"github.com/nats-io/nats.go"
+
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -47,6 +49,7 @@ SELECT id, title, completed FROM todos ORDER BY created_at, id;
 const insertTask = `
 INSERT INTO todos (title)
 VALUES ($1)
+RETURNING id, title, completed;
 `
 
 const updateTodoStatus = `
@@ -60,6 +63,7 @@ RETURNING id, title, completed;
 
 type store struct {
 	db *sql.DB
+	nc *nats.Conn
 }
 
 type todo struct {
@@ -80,6 +84,11 @@ type todoResponse struct {
 	Data []todo `json:"data"`
 }
 
+type todoEvent struct {
+	Action string `json:"action"`
+	Todo   todo   `json:"todo"`
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -89,6 +98,11 @@ func main() {
 	dbURL := os.Getenv("DB_URL")
 	if dbURL == "" {
 		log.Fatal().Msg("pingpong app: variable DB_URL is required")
+	}
+
+	natsURL := os.Getenv("NATS_URL")
+	if natsURL == "" {
+		log.Fatal().Msg("pingpong app: variable NATS_URL is required")
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -106,7 +120,13 @@ func main() {
 		log.Info().Msg("Connected to PostgreSQL")
 	}
 
-	app := store{db: db}
+	nc, err := nats.Connect(natsURL, nats.RetryOnFailedConnect(true), nats.MaxReconnects(-1))
+	if err != nil {
+		log.Fatal().Err(err).Msg("todo backend: nats connect")
+	}
+	defer nc.Drain()
+
+	app := store{db: db, nc: nc}
 
 	mux := http.NewServeMux()
 
@@ -178,11 +198,23 @@ func (s *store) handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := s.db.Exec(insertTask, title)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	var t todo
+	err := s.db.QueryRowContext(ctx, insertTask, title).Scan(&t.ID, &t.Title, &t.Completed)
 	if err != nil {
 		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to add a new task to database")
 		http.Error(w, "something went wrong", http.StatusInternalServerError)
 		return
+	}
+
+	data, err := json.Marshal(todoEvent{Action: "created", Todo: t})
+	if err == nil {
+		err = s.nc.Publish("todos.events", data)
+	}
+	if err != nil {
+		log.Error().Err(err).Msg("NATS publish todo event")
 	}
 
 	w.WriteHeader(http.StatusCreated)
@@ -240,6 +272,14 @@ func (s *store) handleUpdateStatusTodo(w http.ResponseWriter, r *http.Request) {
 		logger(r, http.StatusInternalServerError).Err(err).Msg("failed to update todo status")
 		http.Error(w, "Database error", http.StatusInternalServerError)
 		return
+	}
+
+	data, err := json.Marshal(todoEvent{Action: "updated", Todo: t})
+	if err == nil {
+		err = s.nc.Publish("todos.events", data)
+	}
+	if err != nil {
+		log.Error().Err(err).Msg("NATS publish todo event")
 	}
 
 	w.Header().Set("Content-Type", "application/json")

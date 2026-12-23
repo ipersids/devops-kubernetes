@@ -63,7 +63,16 @@ kubectl get svc --namespace monitoring
 kubectl get pods --namespace monitoring
 ```
 
-###  5. Access Grafana
+### 5. Access NATS metrict endpoint:
+
+```bash 
+helm upgrade --install prom prometheus-community/prometheus \
+  --namespace monitoring \
+  --create-namespace \
+  --values nats-prom-values.yaml
+```
+
+###  6. Access Grafana
 
 - Set up port forward for Grafana service:
 ```bash
