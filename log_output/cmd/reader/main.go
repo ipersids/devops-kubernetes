@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"html"
 	"io"
 	"log"
 	"net/http"
@@ -131,8 +132,16 @@ func (lh *LogoutputHandler) handleLogoutput(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	message := fmt.Sprintf("file content: %s\nenv variable: MESSAGE=%s\n%s%s", string(infoData), lh.msgENV, string(logsData), string(pongsData))
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	message := fmt.Sprintf(`<pre>
+	<span style="color:#2e86de">file content:</span> %s
+	<span style="color:#10ac84">env variable:</span> MESSAGE=%s
+	%s%s</pre>`,
+		html.EscapeString(string(infoData)),
+		html.EscapeString(lh.msgENV),
+		html.EscapeString(string(logsData)),
+		html.EscapeString(string(pongsData)))
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
 	if _, err := w.Write([]byte(message)); err != nil {
 		log.Printf("writing response: %v", err)
 	}
