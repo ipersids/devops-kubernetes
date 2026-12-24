@@ -4,13 +4,15 @@ kind: Kustomization
 namespace: exercises
 
 resources:
-  - ../../log_output/manifests/
-  - ../../pingpong/manifests/
+- ../../log_output/manifests/
+- ../../pingpong/manifests/
 
 images:
-  - name: ipersids/logoutput-generator
-    newTag: ex3.2-multiarch
-  - name: ipersids/logoutput-reader
-    newTag: ex4.1-multiarch-v2
-  - name: ipersids/pingpong
-    newTag: ex4.4-multiarch
+- name: ipersids/logoutput-generator
+  newName: ipersids/logoutput-generator
+  newTag: c2d41dbc6c2169984878d5c3ea18d1b316d7bf4d
+- name: ipersids/logoutput-reader
+  newName: ipersids/logoutput-reader
+  newTag: c2d41dbc6c2169984878d5c3ea18d1b316d7bf4d
+- name: ipersids/pingpong
+  newTag: ex4.4-multiarch
