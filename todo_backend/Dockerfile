@@ -1,10 +1,11 @@
 # Build stage
-FROM golang:alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:alpine AS builder
+ARG TARGETOS TARGETARCH
 
 WORKDIR /app
 COPY . .
 
-RUN go build -o todobackend .
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o todobackend .
 
 # Runtime stage
 FROM alpine:latest
