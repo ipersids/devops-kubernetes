@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - "**"
+    paths:
+      [
+        "broadcaster/**",
+        "deploy/project/**",
+        "todo_app/**",
+        "todo_backend/**",
+        "todo_cron/**",
+        ".github/workflows/main.yaml",
+        ".github/workflows/delete-environment.yaml",
+      ]
 
 permissions:
   contents: read
