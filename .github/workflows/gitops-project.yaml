@@ -21,6 +21,7 @@ jobs:
   build-publish:
     name: Build, Push, Release
     runs-on: ubuntu-latest
+    environment: GitOps
 
     steps:
       - name: Checkout
