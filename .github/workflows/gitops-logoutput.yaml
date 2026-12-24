@@ -36,7 +36,7 @@ jobs:
           docker buildx build --platform linux/amd64,linux/arm64 \
           -f build/generator/Dockerfile \
           -t ipersids/logoutput-generator:$GITHUB_SHA \
-          -push .
+          --push .
 
       - name: Build and push reader
         working-directory: log_output
@@ -44,7 +44,7 @@ jobs:
           docker buildx build --platform linux/amd64,linux/arm64 \
           -f build/reader/Dockerfile \
           -t ipersids/logoutput-reader:$GITHUB_SHA \
-          -push .
+          --push .
 
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
