@@ -8,7 +8,9 @@ on:
 permissions:
   contents: write
 
-concurrency: gitops-logoutput
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-publish:
@@ -49,6 +51,9 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
+      - name: Update to latest main
+        run: git pull --rebase origin main
+
       - name: Use new images
         working-directory: deploy/exercises
         run: |-
@@ -59,4 +64,5 @@ jobs:
         uses: EndBug/add-and-commit@v11
         with:
           add: "deploy/exercises/kustomization.yaml"
-          message: New version released ${{ github.sha }}
+          message: New Logoutput App version released ${{ github.sha }}
+          pull: "--rebase --autostash"

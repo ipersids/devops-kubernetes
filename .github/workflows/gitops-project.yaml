@@ -15,7 +15,9 @@ on:
 permissions:
   contents: write
 
-concurrency: gitops-project
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-publish:
@@ -67,6 +69,9 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
+      - name: Update to latest main
+        run: git pull --rebase origin main
+
       - name: Use new images
         working-directory: deploy/project
         run: |-
@@ -80,3 +85,4 @@ jobs:
         with:
           add: "deploy/project/kustomization.yaml"
           message: New Todo App version released ${{ github.sha }}
+          pull: "--rebase --autostash"
