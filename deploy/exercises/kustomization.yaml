@@ -10,9 +10,9 @@ resources:
 images:
 - name: ipersids/logoutput-generator
   newName: ipersids/logoutput-generator
-  newTag: c2d41dbc6c2169984878d5c3ea18d1b316d7bf4d
+  newTag: 38352fffe3f8cb46aba4dae5051deebaf11f1930
 - name: ipersids/logoutput-reader
   newName: ipersids/logoutput-reader
-  newTag: c2d41dbc6c2169984878d5c3ea18d1b316d7bf4d
+  newTag: 38352fffe3f8cb46aba4dae5051deebaf11f1930
 - name: ipersids/pingpong
   newTag: ex4.4-multiarch
