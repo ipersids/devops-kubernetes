@@ -12,13 +12,13 @@ resources:
 images:
 - name: ipersids/broadcaster
   newName: ipersids/broadcaster
-  newTag: 294976622def233ff1cf342e1e905968847e19d0
+  newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
 - name: ipersids/todoapp
   newName: ipersids/todoapp
-  newTag: 294976622def233ff1cf342e1e905968847e19d0
+  newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
 - name: ipersids/todobackend
   newName: ipersids/todobackend
-  newTag: 294976622def233ff1cf342e1e905968847e19d0
+  newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
 - name: ipersids/todocron
   newName: ipersids/todocron
-  newTag: 294976622def233ff1cf342e1e905968847e19d0
+  newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
