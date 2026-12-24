@@ -2,8 +2,8 @@ name: Build and publish Logoutput app
 
 on:
   push:
-    branches: [main, gitops-logoutput]
-    paths: ["log_output/**", ".github/workflows/gitops-logoutput.yaml"]
+    branches: [main]
+    paths: ["log_output/**", "pingpong/**", ".github/workflows/gitops-logoutput.yaml"]
 
 permissions:
   contents: write
