@@ -22,7 +22,7 @@ k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 
 kubectl config current-context      # expect k3d-k3s-default
 ```
 
-**2. Install Envoy Gateway, Argo Rollouts and NATS**
+**2. Install Services**
 
 Envoy Gateway:
 ```bash
@@ -45,6 +45,17 @@ helm upgrade --install my-nats nats/nats \
   --namespace nats \
   --create-namespace \
   --set promExporter.enabled=true
+```
+
+[ArgoCD](https://argo-cd.readthedocs.io/en/stable/getting_started/):
+```bash
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+# access Argo CD from your browser or CLI:
+kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "ClusterIP"}}'
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+# get initial password for the admin account:
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
 ```
 
 **3. Apply manifests using Kustomize**
