@@ -4,54 +4,54 @@ kind: Kustomization
 namespace: staging-project
 
 resources:
-  - ../../base
+- ../../base
+
 
 patches:
-  - target:
-      kind: Deployment
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: broadcaster-dep
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: broadcaster-dep
-      spec:
-        replicas: 1
-        template:
-          spec:
-            containers:
-              - name: broadcaster
-                env:
-                  - name: NATS_SUBJECT
-                    value: staging.todos.events
-
-  - target:
-      kind: Deployment
+    spec:
+      replicas: 1
+      template:
+        spec:
+          containers:
+            - name: broadcaster
+              env:
+                - name: NATS_SUBJECT
+                  value: staging.todos.events
+  target:
+    kind: Deployment
+    name: broadcaster-dep
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: todobackend-dep
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: todobackend-dep
-      spec:
-        template:
-          spec:
-            containers:
-              - name: todobackend
-                env:
-                  - name: NATS_SUBJECT
-                    value: staging.todos.events
+    spec:
+      template:
+        spec:
+          containers:
+            - name: todobackend
+              env:
+                - name: NATS_SUBJECT
+                  value: staging.todos.events
+  target:
+    kind: Deployment
+    name: todobackend-dep
 
 images:
-  - name: ipersids/broadcaster
-    newName: ipersids/staging-broadcaster
-    newTag: 5cdf9eee41c3af166c3b7258dda8d0f5ceb9f943
-  - name: ipersids/todoapp
-    newName: ipersids/staging-todoapp
-    newTag: 5cdf9eee41c3af166c3b7258dda8d0f5ceb9f943
-  - name: ipersids/todobackend
-    newName: ipersids/staging-todobackend
-    newTag: 5cdf9eee41c3af166c3b7258dda8d0f5ceb9f943
-  - name: ipersids/todocron
-    newName: ipersids/staging-todocron
-    newTag: 5cdf9eee41c3af166c3b7258dda8d0f5ceb9f943
+- name: ipersids/broadcaster
+  newName: ipersids/staging-broadcaster
+  newTag: 71a7510f5ee5d4fed9cd3d4d978c933575b65bb7
+- name: ipersids/todoapp
+  newName: ipersids/staging-todoapp
+  newTag: 71a7510f5ee5d4fed9cd3d4d978c933575b65bb7
+- name: ipersids/todobackend
+  newName: ipersids/staging-todobackend
+  newTag: 71a7510f5ee5d4fed9cd3d4d978c933575b65bb7
+- name: ipersids/todocron
+  newName: ipersids/staging-todocron
+  newTag: 71a7510f5ee5d4fed9cd3d4d978c933575b65bb7
