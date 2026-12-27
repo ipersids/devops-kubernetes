@@ -21,6 +21,9 @@ patches:
         value: Deployment
       - op: remove
         path: /spec/strategy
+      - op: replace
+        path: /spec/replicas
+        value: 1
   - target:
       kind: AnalysisTemplate
       name: cpu-usage
