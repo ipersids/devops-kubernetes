@@ -50,7 +50,7 @@ func main() {
 		for {
 			id := uuid.NewString()
 			now := time.Now().UTC().Format(time.RFC3339Nano)
-			data := fmt.Sprintf("%s: %s\n", now, id)
+			data := fmt.Sprintf("%s –> %s\n", now, id)
 			err := os.WriteFile(filePath, []byte(data), 0644)
 			if err != nil {
 				log.Fatal("Faled write data "+data, "FILE_PATH=", filePath)
