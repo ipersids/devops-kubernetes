@@ -10,7 +10,7 @@ resources:
 images:
 - name: ipersids/todobackup
   newName: ipersids/prod-todobackup
-  newTag: "0.3"
+  newTag: "4.9"
 
 patches:
 - patch: |-
