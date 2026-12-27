@@ -1,4 +1,5 @@
 name: Build and publish project Todo app
+run-name: Release ${{ github.ref_type == 'tag' && github.ref_name || github.sha }} to ${{ github.ref_type == 'tag' && 'prod' || 'staging' }}
 
 on:
   push:
@@ -85,10 +86,10 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      # - name: Switch to latest main
-      #   run: |-
-      #     git fetch origin main
-      #     git checkout -B main FETCH_HEAD
+      - name: Switch to latest main
+        run: |-
+          git fetch origin main
+          git checkout -B main FETCH_HEAD
 
       - name: Use new images
         working-directory: deploy/project/overlays/${{ env.OVERLAY }}
@@ -107,5 +108,5 @@ jobs:
         uses: EndBug/add-and-commit@v11
         with:
           add: "deploy/project/overlays"
-          message: Release ${{ env.IMAGE_TAG }} to ${{ env.OVERLAY }}
+          message: Release Todos App ${{ env.IMAGE_TAG }} to ${{ env.OVERLAY }}
           pull: "--rebase --autostash"
