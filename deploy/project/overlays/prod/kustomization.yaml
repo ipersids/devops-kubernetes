@@ -7,6 +7,42 @@ resources:
   - ../../base
   - route.yaml
 
+patches:
+  - target:
+      kind: Deployment
+      name: broadcaster-dep
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: broadcaster-dep
+      spec:
+        replicas: 2
+        template:
+          spec:
+            containers:
+              - name: broadcaster
+                env:
+                  - name: NATS_SUBJECT
+                    value: prod.todos.events
+
+  - target:
+      kind: Deployment
+      name: todobackend-dep
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: todobackend-dep
+      spec:
+        template:
+          spec:
+            containers:
+              - name: todobackend
+                env:
+                  - name: NATS_SUBJECT
+                    value: prod.todos.events
+
 images:
   - name: ipersids/broadcaster
     newName: ipersids/prod-broadcaster

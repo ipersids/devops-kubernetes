@@ -62,8 +62,9 @@ RETURNING id, title, completed;
 // end SQL
 
 type store struct {
-	db *sql.DB
-	nc *nats.Conn
+	db          *sql.DB
+	nc          *nats.Conn
+	natsSubject string
 }
 
 type todo struct {
@@ -105,6 +106,11 @@ func main() {
 		log.Fatal().Msg("pingpong app: variable NATS_URL is required")
 	}
 
+	natsSubject := os.Getenv("NATS_SUBJECT")
+	if natsSubject == "" {
+		log.Fatal().Msg("pingpong app: variable NATS_SUBJECT is required")
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
@@ -126,7 +132,7 @@ func main() {
 	}
 	defer nc.Drain()
 
-	app := store{db: db, nc: nc}
+	app := store{db: db, nc: nc, natsSubject: natsSubject}
 
 	mux := http.NewServeMux()
 
@@ -211,7 +217,7 @@ func (s *store) handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 
 	data, err := json.Marshal(todoEvent{Action: "created", Todo: t})
 	if err == nil {
-		err = s.nc.Publish("todos.events", data)
+		err = s.nc.Publish(s.natsSubject, data)
 	}
 	if err != nil {
 		log.Error().Err(err).Msg("NATS publish todo event")
@@ -276,7 +282,7 @@ func (s *store) handleUpdateStatusTodo(w http.ResponseWriter, r *http.Request) {
 
 	data, err := json.Marshal(todoEvent{Action: "updated", Todo: t})
 	if err == nil {
-		err = s.nc.Publish("todos.events", data)
+		err = s.nc.Publish(s.natsSubject, data)
 	}
 	if err != nil {
 		log.Error().Err(err).Msg("NATS publish todo event")
