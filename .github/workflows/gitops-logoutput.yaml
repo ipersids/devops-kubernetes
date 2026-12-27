@@ -2,8 +2,14 @@ name: Build and publish Logoutput app
 
 on:
   push:
-    branches: [main]
-    paths: ["log_output/**", "pingpong/**", ".github/workflows/gitops-logoutput.yaml"]
+    branches: [main, staging-env]
+    paths:
+      [
+        "log_output/**",
+        "pingpong/**",
+        "deploy/exercises/**",
+        ".github/workflows/gitops-logoutput.yaml",
+      ]
 
 permissions:
   contents: write
@@ -32,7 +38,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push generator
+      - name: Build and push Logoutput generator
         working-directory: log_output
         run: |-
           docker buildx build --platform linux/amd64,linux/arm64 \
@@ -40,7 +46,7 @@ jobs:
           -t ipersids/logoutput-generator:$GITHUB_SHA \
           --push .
 
-      - name: Build and push reader
+      - name: Build and push Logoutput reader
         working-directory: log_output
         run: |-
           docker buildx build --platform linux/amd64,linux/arm64 \
@@ -48,21 +54,32 @@ jobs:
           -t ipersids/logoutput-reader:$GITHUB_SHA \
           --push .
 
+      - name: Build and push Pingpong
+        working-directory: pingpong
+        run: |-
+          docker buildx build --platform linux/amd64,linux/arm64 \
+          -f ./Dockerfile \
+          -t ipersids/pingpong:$GITHUB_SHA \
+          --push .
+
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Update to latest main
-        run: git pull --rebase origin main
+      # - name: Switch to latest main
+      #   run: |-
+      #     git fetch origin main
+      #     git checkout -B main FETCH_HEAD
 
       - name: Use new images
-        working-directory: deploy/exercises/base
+        working-directory: deploy/exercises/k3d
         run: |-
           kustomize edit set image ipersids/logoutput-generator=ipersids/logoutput-generator:$GITHUB_SHA
           kustomize edit set image ipersids/logoutput-reader=ipersids/logoutput-reader:$GITHUB_SHA
+          kustomize edit set image ipersids/pingpong=ipersids/pingpong:$GITHUB_SHA
 
       - name: Commit kustomization.yaml to GitHub
         uses: EndBug/add-and-commit@v11
         with:
-          add: "deploy/exercises/base/kustomization.yaml"
+          add: "deploy/exercises/k3d"
           message: New Logoutput App version released ${{ github.sha }}
           pull: "--rebase --autostash"

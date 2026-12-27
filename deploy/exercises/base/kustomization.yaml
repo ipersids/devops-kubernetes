@@ -1,18 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: exercises
-
 resources:
   - ../../../log_output/manifests/
   - ../../../pingpong/manifests/
-
-images:
-  - name: ipersids/logoutput-generator
-    newName: ipersids/logoutput-generator
-    newTag: 294976622def233ff1cf342e1e905968847e19d0
-  - name: ipersids/logoutput-reader
-    newName: ipersids/logoutput-reader
-    newTag: 294976622def233ff1cf342e1e905968847e19d0
-  - name: ipersids/pingpong
-    newTag: ex4.4-multiarch
