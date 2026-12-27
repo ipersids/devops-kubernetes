@@ -2,7 +2,7 @@ name: Build and publish Logoutput app
 
 on:
   push:
-    branches: [main, staging-env]
+    branches: [main]
     paths:
       [
         "log_output/**",
@@ -65,10 +65,10 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      # - name: Switch to latest main
-      #   run: |-
-      #     git fetch origin main
-      #     git checkout -B main FETCH_HEAD
+      - name: Switch to latest main
+        run: |-
+          git fetch origin main
+          git checkout -B main FETCH_HEAD
 
       - name: Use new images
         working-directory: deploy/exercises/k3d
