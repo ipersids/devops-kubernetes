@@ -45,13 +45,13 @@ patches:
 images:
 - name: ipersids/broadcaster
   newName: ipersids/staging-broadcaster
-  newTag: be2d15d89771a6244eaf68007ac463567063622e
+  newTag: 4e0f565cdecf51bbdbcd05833d7b721be939d732
 - name: ipersids/todoapp
   newName: ipersids/staging-todoapp
-  newTag: be2d15d89771a6244eaf68007ac463567063622e
+  newTag: 4e0f565cdecf51bbdbcd05833d7b721be939d732
 - name: ipersids/todobackend
   newName: ipersids/staging-todobackend
-  newTag: be2d15d89771a6244eaf68007ac463567063622e
+  newTag: 4e0f565cdecf51bbdbcd05833d7b721be939d732
 - name: ipersids/todocron
   newName: ipersids/staging-todocron
-  newTag: be2d15d89771a6244eaf68007ac463567063622e
+  newTag: 4e0f565cdecf51bbdbcd05833d7b721be939d732
