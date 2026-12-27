@@ -4,19 +4,19 @@ kind: Kustomization
 namespace: prod-project
 
 resources:
-  - ../prod
-  - ../../../../todo_cron_db_backup/manifests/
+- ../prod
+- ../../../../todo_cron_db_backup/manifests/
 
 images:
-  - name: ipersids/todobackup
-    newName: ipersids/prod-todobackup
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+- name: ipersids/todobackup
+  newName: ipersids/prod-todobackup
+  newTag: "0.3"
 
 patches:
-  - target:
-      kind: Deployment
-      name: broadcaster-dep
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 1
+- patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 1
+  target:
+    kind: Deployment
+    name: broadcaster-dep

@@ -4,55 +4,55 @@ kind: Kustomization
 namespace: prod-project
 
 resources:
-  - ../../base
-  - route.yaml
+- ../../base
+- route.yaml
+
 
 patches:
-  - target:
-      kind: Deployment
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: broadcaster-dep
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: broadcaster-dep
-      spec:
-        replicas: 2
-        template:
-          spec:
-            containers:
-              - name: broadcaster
-                env:
-                  - name: NATS_SUBJECT
-                    value: prod.todos.events
-
-  - target:
-      kind: Deployment
+    spec:
+      replicas: 2
+      template:
+        spec:
+          containers:
+            - name: broadcaster
+              env:
+                - name: NATS_SUBJECT
+                  value: prod.todos.events
+  target:
+    kind: Deployment
+    name: broadcaster-dep
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: todobackend-dep
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: todobackend-dep
-      spec:
-        template:
-          spec:
-            containers:
-              - name: todobackend
-                env:
-                  - name: NATS_SUBJECT
-                    value: prod.todos.events
+    spec:
+      template:
+        spec:
+          containers:
+            - name: todobackend
+              env:
+                - name: NATS_SUBJECT
+                  value: prod.todos.events
+  target:
+    kind: Deployment
+    name: todobackend-dep
 
 images:
-  - name: ipersids/broadcaster
-    newName: ipersids/prod-broadcaster
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
-  - name: ipersids/todoapp
-    newName: ipersids/prod-todoapp
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
-  - name: ipersids/todobackend
-    newName: ipersids/prod-todobackend
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
-  - name: ipersids/todocron
-    newName: ipersids/prod-todocron
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+- name: ipersids/broadcaster
+  newName: ipersids/prod-broadcaster
+  newTag: "0.3"
+- name: ipersids/todoapp
+  newName: ipersids/prod-todoapp
+  newTag: "0.3"
+- name: ipersids/todobackend
+  newName: ipersids/prod-todobackend
+  newTag: "0.3"
+- name: ipersids/todocron
+  newName: ipersids/prod-todocron
+  newTag: "0.3"
