@@ -2,7 +2,7 @@ name: Build and publish project Todo app
 
 on:
   push:
-    branches: [main, staging-env]
+    branches: [main]
     tags: ["[0-9]+.[0-9]+"]
     paths:
       [
