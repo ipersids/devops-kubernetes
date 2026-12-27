@@ -3,12 +3,15 @@ name: Build and publish project Todo app
 on:
   push:
     branches: [main]
+    tags: ["[0-9]+.[0-9]+"]
     paths:
       [
         "broadcaster/**",
         "todo_app/**",
         "todo_backend/**",
         "todo_cron/**",
+        "todo_cron_db_backup/**",
+        "deploy/project/**",
         ".github/workflows/gitops-project.yaml",
       ]
 
@@ -19,11 +22,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  IMAGE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+  OVERLAY: ${{ github.ref_type == 'tag' && 'prod' || 'staging' }}
+
 jobs:
   build-publish:
     name: Build, Push, Release
     runs-on: ubuntu-latest
     environment: GitOps
+    # if: github.ref == 'refs/heads/main' || github.event.base_ref == 'refs/heads/main'
 
     steps:
       - name: Checkout
@@ -42,47 +50,62 @@ jobs:
         working-directory: todo_app
         run: |-
           docker buildx build --platform linux/amd64,linux/arm64 \
-            -t ipersids/todoapp:$GITHUB_SHA \
+            -t ipersids/$OVERLAY-todoapp:$IMAGE_TAG \
             --push .
 
       - name: Build and push Backend image
         working-directory: todo_backend
         run: |-
           docker buildx build --platform linux/amd64,linux/arm64 \
-            -t ipersids/todobackend:$GITHUB_SHA \
+            -t ipersids/$OVERLAY-todobackend:$IMAGE_TAG \
             --push .
 
       - name: Build and push Cron image
         working-directory: todo_cron
         run: |-
           docker buildx build --platform linux/amd64,linux/arm64 \
-            -t ipersids/todocron:$GITHUB_SHA \
+            -t ipersids/$OVERLAY-todocron:$IMAGE_TAG \
             --push .
 
       - name: Build and push Broadcaster image
         working-directory: broadcaster
         run: |-
           docker buildx build --platform linux/amd64,linux/arm64 \
-            -t ipersids/broadcaster:$GITHUB_SHA \
+            -t ipersids/$OVERLAY-broadcaster:$IMAGE_TAG \
+            --push .
+
+      - name: Build and push DB Backup image
+        if: github.ref_type == 'tag'
+        working-directory: todo_cron_db_backup
+        run: |-
+          docker buildx build --platform linux/amd64 \
+            -t ipersids/$OVERLAY-todobackup:$IMAGE_TAG \
             --push .
 
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Update to latest main
-        run: git pull --rebase origin main
+      # - name: Switch to latest main
+      #   run: |-
+      #     git fetch origin main
+      #     git checkout -B main FETCH_HEAD
 
       - name: Use new images
-        working-directory: deploy/project
+        working-directory: deploy/project/overlays/${{ env.OVERLAY }}
         run: |-
-          kustomize edit set image ipersids/todoapp=ipersids/todoapp:$GITHUB_SHA
-          kustomize edit set image ipersids/todobackend=ipersids/todobackend:$GITHUB_SHA
-          kustomize edit set image ipersids/todocron=ipersids/todocron:$GITHUB_SHA
-          kustomize edit set image ipersids/broadcaster=ipersids/broadcaster:$GITHUB_SHA
+          kustomize edit set image ipersids/todoapp=ipersids/$OVERLAY-todoapp:$IMAGE_TAG
+          kustomize edit set image ipersids/todobackend=ipersids/$OVERLAY-todobackend:$IMAGE_TAG
+          kustomize edit set image ipersids/todocron=ipersids/$OVERLAY-todocron:$IMAGE_TAG
+          kustomize edit set image ipersids/broadcaster=ipersids/$OVERLAY-broadcaster:$IMAGE_TAG
+
+      - name: Use new DB Backup image
+        if: github.ref_type == 'tag'
+        working-directory: deploy/project/overlays/prod-gke
+        run: kustomize edit set image ipersids/todobackup=ipersids/$OVERLAY-todobackup:$IMAGE_TAG
 
       - name: Commit kustomization.yaml to GitHub
         uses: EndBug/add-and-commit@v11
         with:
-          add: "deploy/project/kustomization.yaml"
-          message: New Todo App version released ${{ github.sha }}
+          add: "deploy/project/overlays"
+          message: Release ${{ env.IMAGE_TAG }} to ${{ env.OVERLAY }}
           pull: "--rebase --autostash"

@@ -1,6 +1,14 @@
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: gateway
+  labels:
+    shared-gateway-access: "true"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   name: exercises
   labels:
     shared-gateway-access: "true"
@@ -9,7 +17,13 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: project
+  name: monitoring
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod-project
   labels:
     shared-gateway-access: "true"
 
@@ -17,4 +31,4 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: monitoring
+  name: staging-project

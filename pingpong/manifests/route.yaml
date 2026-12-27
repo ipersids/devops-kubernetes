@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: shared-gateway
-      namespace: exercises
+      namespace: gateway
   rules:
     - matches:
         - path:

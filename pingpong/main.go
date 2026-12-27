@@ -134,7 +134,7 @@ func (s *store) handlePings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	status := fmt.Sprintf("Ping / Pongs: %d\n", count)
+	status := fmt.Sprintf("%d\n", count)
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if _, err := w.Write([]byte(status)); err != nil {
 		log.Printf("writing response: %v", err)
