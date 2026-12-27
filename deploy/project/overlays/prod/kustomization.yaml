@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: prod-project
+
+resources:
+  - ../../base
+  - route.yaml
+
+images:
+  - name: ipersids/broadcaster
+    newName: ipersids/prod-broadcaster
+    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+  - name: ipersids/todoapp
+    newName: ipersids/prod-todoapp
+    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+  - name: ipersids/todobackend
+    newName: ipersids/prod-todobackend
+    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+  - name: ipersids/todocron
+    newName: ipersids/prod-todocron
+    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06

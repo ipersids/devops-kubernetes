@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: prod-project
+
+resources:
+  - ../prod
+  - ../../../../todo_cron_db_backup/manifests/
+
+images:
+  - name: ipersids/todobackup
+    newName: ipersids/prod-todobackup
+    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+
+patches:
+  - target:
+      kind: Deployment
+      name: broadcaster-dep
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
