@@ -109,4 +109,5 @@ jobs:
         with:
           add: "deploy/project/overlays"
           message: Release Todos App ${{ env.IMAGE_TAG }} to ${{ env.OVERLAY }}
-          pull: "--rebase --autostash"
+          pull: "--rebase --autostash origin main"
+          push: "origin main"
