@@ -4,14 +4,15 @@ kind: Kustomization
 namespace: exercises
 
 resources:
-  - ../base
+- ../base
 
 images:
-  - name: ipersids/logoutput-generator
-    newName: ipersids/logoutput-generator
-    newTag: 294976622def233ff1cf342e1e905968847e19d0
-  - name: ipersids/logoutput-reader
-    newName: ipersids/logoutput-reader
-    newTag: 294976622def233ff1cf342e1e905968847e19d0
-  - name: ipersids/pingpong
-    newTag: ex4.4-multiarch
+- name: ipersids/logoutput-generator
+  newName: ipersids/logoutput-generator
+  newTag: 2dfda613cbef53b49d017e6d9efae3093be9f922
+- name: ipersids/logoutput-reader
+  newName: ipersids/logoutput-reader
+  newTag: 2dfda613cbef53b49d017e6d9efae3093be9f922
+- name: ipersids/pingpong
+  newName: ipersids/pingpong
+  newTag: 2dfda613cbef53b49d017e6d9efae3093be9f922
