@@ -40,6 +40,8 @@ spec:
                   optional: true
             - name: NATS_URL
               value: nats://my-nats.nats.svc.cluster.local:4222
+            - name: NATS_SUBJECT
+              value: todos.events
           ports:
             - name: http
               containerPort: 3015

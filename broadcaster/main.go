@@ -45,6 +45,11 @@ func main() {
 		log.Fatal().Msg("broadcaster: variable NATS_URL is required")
 	}
 
+	natsSubject := os.Getenv("NATS_SUBJECT")
+	if natsSubject == "" {
+		log.Fatal().Msg("pingpong app: variable NATS_SUBJECT is required")
+	}
+
 	webhookURL := os.Getenv("DISCORD_WEBHOOK_URL")
 	if webhookURL == "" {
 		log.Warn().Msg("broadcaster runs without DISCORD_WEBHOOK_URL variable: logging only.")
@@ -67,7 +72,7 @@ func main() {
 		pod:        pod,
 	}
 
-	if _, err := nc.QueueSubscribe("todos.events", "broadcaster", app.handleBroadcast); err != nil {
+	if _, err := nc.QueueSubscribe(natsSubject, "broadcaster", app.handleBroadcast); err != nil {
 		log.Fatal().Err(err).Msg("broadcaster: nats queue subscription failed")
 	}
 
