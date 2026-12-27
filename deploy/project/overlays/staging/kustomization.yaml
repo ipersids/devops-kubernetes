@@ -4,27 +4,27 @@ kind: Kustomization
 namespace: staging-project
 
 resources:
-  - ../../base
+- ../../base
 
 patches:
-  - target:
-      kind: Deployment
-      name: broadcaster-dep
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 2
+- patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 2
+  target:
+    kind: Deployment
+    name: broadcaster-dep
 
 images:
-  - name: ipersids/broadcaster
-    newName: ipersids/broadcaster
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
-  - name: ipersids/todoapp
-    newName: ipersids/todoapp
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
-  - name: ipersids/todobackend
-    newName: ipersids/todobackend
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
-  - name: ipersids/todocron
-    newName: ipersids/todocron
-    newTag: d71e320fd151d427fdfe1e262f63540a86d31e06
+- name: ipersids/broadcaster
+  newName: ipersids/staging-broadcaster
+  newTag: 1d2fabb8051e9f13b289f4cf667eac63cab362a6
+- name: ipersids/todoapp
+  newName: ipersids/staging-todoapp
+  newTag: 1d2fabb8051e9f13b289f4cf667eac63cab362a6
+- name: ipersids/todobackend
+  newName: ipersids/staging-todobackend
+  newTag: 1d2fabb8051e9f13b289f4cf667eac63cab362a6
+- name: ipersids/todocron
+  newName: ipersids/staging-todocron
+  newTag: 1d2fabb8051e9f13b289f4cf667eac63cab362a6
