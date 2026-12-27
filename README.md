@@ -12,6 +12,7 @@ Submissions for the DevOps with Kubernetes course at the University of Helsinki
 - [SOPS: Secrets OPerationS](https://github.com/getsops/sops)
 - [Argo Rollouts kubectl plugin](https://argo-rollouts.readthedocs.io/en/stable/installation/#kubectl-plugin-installation)
 - [Helm](https://helm.sh/docs/intro/install/)
+- [Argo CD CLI](https://argo-cd.readthedocs.io/en/stable/cli_installation/)
 - [kubectx + kubens](https://github.com/ahmetb/kubectx) (optional)
 - [age: File encryption](https://github.com/FiloSottile/age) (optional)
 
@@ -58,40 +59,76 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
 ```
 
-**3. Apply manifests using Kustomize**
+**3. Apply infrastructure and secrets**
+
+Secrets are applied manually, outside Argo CD:
 
 ```bash
 kubectl apply -k deploy/infra/k3d
 export SOPS_AGE_KEY_FILE=$(pwd)/secrets/key.txt
 sops --decrypt pingpong/manifests/enc/secret.enc.yaml     | kubectl apply -f -
-sops --decrypt todo_backend/manifests/enc/secret.enc.yaml | kubectl apply -f -
-sops --decrypt broadcaster/manifests/enc/secret.enc.yaml  | kubectl apply -f -
-kubectl apply -k deploy/exercises/k3d
-kubectl apply -k deploy/project
+sops --decrypt todo_backend/manifests/enc/secret.enc.yaml | kubectl apply -n prod-project -f -
+sops --decrypt todo_backend/manifests/enc/secret.enc.yaml | kubectl apply -n staging-project -f -
+sops --decrypt broadcaster/manifests/enc/secret.enc.yaml  | kubectl apply -n prod-project -f -
+```
+
+**4. Create Argo CD applications**
+
+```bash
+argocd login localhost:8080 --username admin --insecure
+REPO=https://github.com/ipersids/devops-kubernetes.git
+argocd app create logoutput     --repo $REPO --path deploy/exercises/k3d           --dest-server https://kubernetes.default.svc --sync-policy automated --auto-prune --self-heal
+argocd app create staging-todos --repo $REPO --path deploy/project/overlays/staging --dest-server https://kubernetes.default.svc --sync-policy automated --auto-prune --self-heal
+argocd app create prod-todos    --repo $REPO --path deploy/project/overlays/prod    --dest-server https://kubernetes.default.svc --sync-policy automated --auto-prune --self-heal
 ```
 
 Checks:
 
 ```bash
-kubectl get gateway -n exercises            # PROGRAMMED=True
+argocd app list                                 # Synced, Healthy
+kubectl get gateway -n gateway                  # PROGRAMMED=True
 kubectl describe httproute -A | grep -A3 Conditions
-kubectl get pods,pvc -A | grep -E "project|exercises"
+kubectl get pods -n prod-project
+kubectl get pods -n staging-project
 curl -i localhost:8081/
 curl -i localhost:8081/logoutput
 curl -i localhost:8081/pingpong/pings
 kubectl argo rollouts get rollout pingpong-dep -n exercises   # Healthy
-kubectl get pods -n project -l app=broadcaster   # 6/6 Running
 ```
 
-**4. Access the applications**
+**5. Access the applications**
 
-- Todo app: <http://localhost:8081/>
+- Todo app (production): <http://localhost:8081/>
+- Todo app (staging, private): `kubectl -n staging-project port-forward svc/todoapp-svc 8090:2346`, then <http://localhost:8090/>
 - Log output: <http://localhost:8081/logoutput>
 - Ping-pong: <http://localhost:8081/pingpong>
 
-**5. Enable monitoring using Grafana**
+**6. Enable monitoring using Grafana**
 
 Follow the instructions in the [monitoring README](https://github.com/ipersids/devops-kubernetes/tree/main/monitoring/README.md).
+
+## Environments
+
+| Environment | Namespace | Deployed when | Overlay |
+| :---------- | :-------- | :------------ | :------ |
+| Staging | `staging-project` | every push to `main` | `deploy/project/overlays/staging` |
+| Production | `prod-project` | tag `X.Y` on `main` | `deploy/project/overlays/prod` (`prod-gke` on GKE) |
+
+[gitops-project.yaml](.github/workflows/gitops-project.yaml) builds `ipersids/<staging|prod>-<app>` images and commits the new tags to the overlay; Argo CD syncs it.
+
+Staging differences: no public route, broadcaster only logs (no Discord secret), no database backup, separate NATS subject.
+
+Release to production:
+
+```bash
+git checkout main && git pull
+git tag 1.0 && git push origin 1.0
+```
+
+## GKE differences
+
+- Use the `gke` variants: `deploy/infra/gke`, `deploy/exercises/gke` (no Argo Rollouts) and `deploy/project/overlays/prod-gke` (adds the database backup CronJob).
+- The backup needs a Workload Identity binding for `ns/prod-project/sa/todo-backup`.
 
 ## Course tasks
 
@@ -139,6 +176,7 @@ Follow the instructions in the [monitoring README](https://github.com/ipersids/d
 | [4.5](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.5](https://github.com/ipersids/devops-kubernetes/tree/4.5) | Add `PUT request to /todos/<id>` to the project. |    
 | [4.6](https://github.com/ipersids/devops-kubernetes/tree/main/broadcaster) | [4.6](https://github.com/ipersids/devops-kubernetes/tree/4.6) | Create a separate "broadcaster" service that sends todo status messages from NATS to Discord. It must scale to 6 replicas without sending duplicates. |    
 | [4.8](https://github.com/ipersids/devops-kubernetes/tree/main/.github/workflows/gitops-project.yaml) | [4.8](https://github.com/ipersids/devops-kubernetes/tree/4.8) | Move the project to use GitOps so that when you commit to the repository, the application is automatically updated. In this exercise, it is enough that the main branch is deployed to cluster. |    
+| [4.9](https://github.com/ipersids/devops-kubernetes/tree/main/deploy/project/overlays) | [4.9](https://github.com/ipersids/devops-kubernetes/tree/4.9) | Create separate production and staging environments. Each commit to main deploys to staging, each tagged commit deploys to production. |
 
 
 <details>

@@ -7,7 +7,7 @@ if [ -z "$TODO_BACKEND_URL" ]; then
 fi
 
 article_url="$(
-  wget -SO /dev/null "https://en.wikipedia.org/wiki/Special:Random" 2>&1 | awk '/^[[:space:]]*[Ll]ocation:/ {print "https:" $2}'
+  wget -U "todo-cron/1.0 (https://github.com/ipersids/devops-kubernetes)" -SO /dev/null "https://en.wikipedia.org/wiki/Special:Random" 2>&1 | awk '/^[[:space:]]*[Ll]ocation:/ {print "https:" $2}'
 )"
 
 if [ -z "$article_url" ]; then
