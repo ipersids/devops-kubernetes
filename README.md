@@ -66,7 +66,7 @@ export SOPS_AGE_KEY_FILE=$(pwd)/secrets/key.txt
 sops --decrypt pingpong/manifests/enc/secret.enc.yaml     | kubectl apply -f -
 sops --decrypt todo_backend/manifests/enc/secret.enc.yaml | kubectl apply -f -
 sops --decrypt broadcaster/manifests/enc/secret.enc.yaml  | kubectl apply -f -
-kubectl apply -k deploy/exercises
+kubectl apply -k deploy/exercises/k3d
 kubectl apply -k deploy/project
 ```
 
