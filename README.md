@@ -176,7 +176,8 @@ git tag 1.0 && git push origin 1.0
 | [4.5](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.5](https://github.com/ipersids/devops-kubernetes/tree/4.5) | Add `PUT request to /todos/<id>` to the project. |    
 | [4.6](https://github.com/ipersids/devops-kubernetes/tree/main/broadcaster) | [4.6](https://github.com/ipersids/devops-kubernetes/tree/4.6) | Create a separate "broadcaster" service that sends todo status messages from NATS to Discord. It must scale to 6 replicas without sending duplicates. |    
 | [4.8](https://github.com/ipersids/devops-kubernetes/tree/main/.github/workflows/gitops-project.yaml) | [4.8](https://github.com/ipersids/devops-kubernetes/tree/4.8) | Move the project to use GitOps so that when you commit to the repository, the application is automatically updated. In this exercise, it is enough that the main branch is deployed to cluster. |    
-| [4.9](https://github.com/ipersids/devops-kubernetes/tree/main/deploy/project/overlays) | [4.9](https://github.com/ipersids/devops-kubernetes/tree/4.9) | Create separate production and staging environments. Each commit to main deploys to staging, each tagged commit deploys to production. |
+| [4.9](https://github.com/ipersids/devops-kubernetes/tree/main/deploy/project/overlays) | [4.9](https://github.com/ipersids/devops-kubernetes/tree/4.9) | Create separate production and staging environments. Each commit to main deploys to staging, each tagged commit deploys to production. |   
+| [4.10](https://github.com/ipersids/devops-kubernetes-apps/tree/v0.0.1) | [4.10](https://github.com/ipersids/devops-kubernetes/tree/4.10) | Finalize the Project setup so that it uses different repositories for the code and configurations. |    
 
 
 <details>
