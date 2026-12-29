@@ -9,10 +9,10 @@ resources:
 images:
 - name: ipersids/logoutput-generator
   newName: ipersids/logoutput-generator
-  newTag: d06f80bc29fd4b2e4ae35b58e6b88308d7ee747f
+  newTag: b4ae3185b80adf4b9cf093cd92f02cd245ae86cd
 - name: ipersids/logoutput-reader
   newName: ipersids/logoutput-reader
-  newTag: d06f80bc29fd4b2e4ae35b58e6b88308d7ee747f
+  newTag: b4ae3185b80adf4b9cf093cd92f02cd245ae86cd
 - name: ipersids/pingpong
   newName: ipersids/pingpong
-  newTag: d06f80bc29fd4b2e4ae35b58e6b88308d7ee747f
+  newTag: b4ae3185b80adf4b9cf093cd92f02cd245ae86cd
