@@ -2,6 +2,8 @@
 
 Submissions for the DevOps with Kubernetes course at the University of Helsinki
 
+This is the config repo: manifests, overlays and encrypted secrets. App source code and CI live in [ipersids/devops-kubernetes-apps](https://github.com/ipersids/devops-kubernetes-apps).
+
 ## Local k3d setup
 
 **Prerequisites:**
@@ -111,18 +113,18 @@ Follow the instructions in the [monitoring README](https://github.com/ipersids/d
 
 | Environment | Namespace | Deployed when | Overlay |
 | :---------- | :-------- | :------------ | :------ |
-| Staging | `staging-project` | every push to `main` | `deploy/project/overlays/staging` |
-| Production | `prod-project` | tag `X.Y` on `main` | `deploy/project/overlays/prod` (`prod-gke` on GKE) |
+| Staging | `staging-project` | every push to `main` in the apps repo | `deploy/project/overlays/staging` |
+| Production | `prod-project` | tag `vX.Y.Z` in the apps repo | `deploy/project/overlays/prod` (`prod-gke` on GKE) |
 
-[gitops-project.yaml](.github/workflows/gitops-project.yaml) builds `ipersids/<staging|prod>-<app>` images and commits the new tags to the overlay; Argo CD syncs it.
+[gitops-project.yaml](https://github.com/ipersids/devops-kubernetes-apps/blob/main/.github/workflows/gitops-project.yaml) builds `ipersids/<staging|prod>-<app>` images and commits the new tags to the overlay in this repo using a deploy key; Argo CD syncs it. [gitops-logoutput.yaml](https://github.com/ipersids/devops-kubernetes-apps/blob/main/.github/workflows/gitops-logoutput.yaml) does the same for `deploy/exercises/k3d`.
 
 Staging differences: no public route, broadcaster only logs (no Discord secret), no database backup, separate NATS subject.
 
-Release to production:
+Release to production (in the devops-kubernetes-apps repo):
 
 ```bash
 git checkout main && git pull
-git tag 1.0 && git push origin 1.0
+git tag v1.0.0 && git push origin v1.0.0
 ```
 
 ## GKE differences
@@ -134,50 +136,51 @@ git tag 1.0 && git push origin 1.0
 
 | Exercise | Tag | Description |
 | :------: | :-: | :---------- |
-| [1.1](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [1.1](https://github.com/ipersids/devops-kubernetes/tree/1.1) | Deploy an app (Log output) that generates a random string on startup, stores this string into memory, and outputs it every 5 seconds with a timestamp into a Kubernetes cluster. |
-| [1.2](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.2](https://github.com/ipersids/devops-kubernetes/tree/1.2) | Deploy a web server (Todo app) that outputs "Server started in port NNNN" when it is started. |
-| [1.3](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [1.3](https://github.com/ipersids/devops-kubernetes/tree/1.3) | Log output app: move the deployment into a declarative file. |
-| [1.4](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.4](https://github.com/ipersids/devops-kubernetes/tree/1.4) | Todo app: move the deployment into a declarative file. |
-| [1.5](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.5](https://github.com/ipersids/devops-kubernetes/tree/1.5) | Todo app: add GET / endpoint. |
-| [1.6](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.6](https://github.com/ipersids/devops-kubernetes/tree/1.6) | Use a NodePort Service to enable access to the Todo app. |
-| [1.7](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [1.7](https://github.com/ipersids/devops-kubernetes/tree/1.7) | Add an endpoint to request the current status in the Log output app and an Ingress to access it with a browser. |
-| [1.8](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.8](https://github.com/ipersids/devops-kubernetes/tree/1.8) | Switch to using Ingress instead of NodePort to access the Todo app. |
-| [1.9](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [1.9](https://github.com/ipersids/devops-kubernetes/tree/1.9) | Develop a second application that simply responds with "pong 0" to a GET request and increases a counter. |
-| [1.10](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [1.10](https://github.com/ipersids/devops-kubernetes/tree/1.10) | Split the Log output app into two containers in one pod and add a shared volume (emptyDir). |
-| [1.11](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [1.11](https://github.com/ipersids/devops-kubernetes/tree/1.11) | Share data between "Ping-pong" and "Log output" applications using persistent volumes. |
-| [1.12](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.12](https://github.com/ipersids/devops-kubernetes/tree/1.12) | Get a random picture from Lorem Picsum, display it in the Todo app, and update it every 10 minutes. |
-| [1.13](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [1.13](https://github.com/ipersids/devops-kubernetes/tree/1.13) | Update the Todo app's functionality. |
-| [2.1](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [2.1](https://github.com/ipersids/devops-kubernetes/tree/2.1) | Connect the Log output application and the Ping-pong application with HTTP. Remove the shared volume between those two applications. |
-| [2.2](https://github.com/ipersids/devops-kubernetes/tree/main/todo_backend) | [2.2](https://github.com/ipersids/devops-kubernetes/tree/2.2) | Create a Todo backend service. It should have a GET /todos endpoint for fetching the list of todos and a POST /todos endpoint for creating a new todo. |
-| [2.3](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [2.3](https://github.com/ipersids/devops-kubernetes/tree/2.3) | Move the Log output and Ping-pong apps to the `exercises` namespace. |
-| [2.4](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [2.4](https://github.com/ipersids/devops-kubernetes/tree/2.4) | Move the Todo client and Todo backend to the `project` namespace. |
-| [2.5](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [2.5](https://github.com/ipersids/devops-kubernetes/tree/2.5) | Create a ConfigMap for the Log output application to define one file information.txt and env variable MESSAGE. |
-| [2.6](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [2.6](https://github.com/ipersids/devops-kubernetes/tree/2.6) | Pass all the configurations to Todo as env variables that are defined either in a config map or in deployments. |
-| [2.7](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [2.7](https://github.com/ipersids/devops-kubernetes/tree/2.7) | Run a Postgres database as a StatefulSet (with one replica) and save the Ping-pong application's counter in the database. |
-| [2.8](https://github.com/ipersids/devops-kubernetes/tree/main/todo_backend) | [2.8](https://github.com/ipersids/devops-kubernetes/tree/2.8) | Run a Postgres database as a stateful set (with one replica) and save the Todo tasks into the database. |
-| [2.9](https://github.com/ipersids/devops-kubernetes/tree/main/todo_cron) | [2.9](https://github.com/ipersids/devops-kubernetes/tree/2.9) | Create a CronJob that generates a new todo every hour to remind to read a random wikipedia article. |
+| [1.1](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [1.1](https://github.com/ipersids/devops-kubernetes/tree/1.1) | Deploy an app (Log output) that generates a random string on startup, stores this string into memory, and outputs it every 5 seconds with a timestamp into a Kubernetes cluster. |
+| [1.2](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.2](https://github.com/ipersids/devops-kubernetes/tree/1.2) | Deploy a web server (Todo app) that outputs "Server started in port NNNN" when it is started. |
+| [1.3](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [1.3](https://github.com/ipersids/devops-kubernetes/tree/1.3) | Log output app: move the deployment into a declarative file. |
+| [1.4](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.4](https://github.com/ipersids/devops-kubernetes/tree/1.4) | Todo app: move the deployment into a declarative file. |
+| [1.5](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.5](https://github.com/ipersids/devops-kubernetes/tree/1.5) | Todo app: add GET / endpoint. |
+| [1.6](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.6](https://github.com/ipersids/devops-kubernetes/tree/1.6) | Use a NodePort Service to enable access to the Todo app. |
+| [1.7](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [1.7](https://github.com/ipersids/devops-kubernetes/tree/1.7) | Add an endpoint to request the current status in the Log output app and an Ingress to access it with a browser. |
+| [1.8](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.8](https://github.com/ipersids/devops-kubernetes/tree/1.8) | Switch to using Ingress instead of NodePort to access the Todo app. |
+| [1.9](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [1.9](https://github.com/ipersids/devops-kubernetes/tree/1.9) | Develop a second application that simply responds with "pong 0" to a GET request and increases a counter. |
+| [1.10](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [1.10](https://github.com/ipersids/devops-kubernetes/tree/1.10) | Split the Log output app into two containers in one pod and add a shared volume (emptyDir). |
+| [1.11](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [1.11](https://github.com/ipersids/devops-kubernetes/tree/1.11) | Share data between "Ping-pong" and "Log output" applications using persistent volumes. |
+| [1.12](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.12](https://github.com/ipersids/devops-kubernetes/tree/1.12) | Get a random picture from Lorem Picsum, display it in the Todo app, and update it every 10 minutes. |
+| [1.13](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [1.13](https://github.com/ipersids/devops-kubernetes/tree/1.13) | Update the Todo app's functionality. |
+| [2.1](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [2.1](https://github.com/ipersids/devops-kubernetes/tree/2.1) | Connect the Log output application and the Ping-pong application with HTTP. Remove the shared volume between those two applications. |
+| [2.2](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_backend) | [2.2](https://github.com/ipersids/devops-kubernetes/tree/2.2) | Create a Todo backend service. It should have a GET /todos endpoint for fetching the list of todos and a POST /todos endpoint for creating a new todo. |
+| [2.3](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [2.3](https://github.com/ipersids/devops-kubernetes/tree/2.3) | Move the Log output and Ping-pong apps to the `exercises` namespace. |
+| [2.4](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [2.4](https://github.com/ipersids/devops-kubernetes/tree/2.4) | Move the Todo client and Todo backend to the `project` namespace. |
+| [2.5](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [2.5](https://github.com/ipersids/devops-kubernetes/tree/2.5) | Create a ConfigMap for the Log output application to define one file information.txt and env variable MESSAGE. |
+| [2.6](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [2.6](https://github.com/ipersids/devops-kubernetes/tree/2.6) | Pass all the configurations to Todo as env variables that are defined either in a config map or in deployments. |
+| [2.7](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [2.7](https://github.com/ipersids/devops-kubernetes/tree/2.7) | Run a Postgres database as a StatefulSet (with one replica) and save the Ping-pong application's counter in the database. |
+| [2.8](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_backend) | [2.8](https://github.com/ipersids/devops-kubernetes/tree/2.8) | Run a Postgres database as a stateful set (with one replica) and save the Todo tasks into the database. |
+| [2.9](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_cron) | [2.9](https://github.com/ipersids/devops-kubernetes/tree/2.9) | Create a CronJob that generates a new todo every hour to remind to read a random wikipedia article. |
 | [2.10](https://github.com/ipersids/devops-kubernetes/tree/main/monitoring) | [2.10](https://github.com/ipersids/devops-kubernetes/tree/2.10) | Add request logging so that you can monitor every todo that is sent to the backend. |
-| [3.1](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [release 3.1](https://github.com/ipersids/devops-kubernetes/tree/3.11) | Deploy the Ping-pong application to GKE. |
-| [3.2](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [3.2](https://github.com/ipersids/devops-kubernetes/tree/3.2) | Deploy the "Log output" and "Ping-pong" applications to GKE and expose them with Ingress. "Ping-pong" responds at `/pingpong`. |
-| [3.3](https://github.com/ipersids/devops-kubernetes/tree/main/log_output) | [3.3](https://github.com/ipersids/devops-kubernetes/tree/3.3) | Replace the Ingress with Gateway API in the "Log output" and "Ping-pong" applications. |
-| [3.4](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [3.4](https://github.com/ipersids/devops-kubernetes/tree/3.4) | Move Ping-pong's counter increment handler to `/` and configure the HTTPRoute to rewrite `/pingpong` to `/`. |
-| [3.5](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [3.5](https://github.com/ipersids/devops-kubernetes/tree/3.5) | Configure the project to use Kustomize, and deploy it to Google Kubernetes Engine. |
-| [3.6](https://github.com/ipersids/devops-kubernetes/tree/main/.github/workflows) | [3.6](https://github.com/ipersids/devops-kubernetes/tree/3.6) | Setup automatic deployment for the project using GitHub Actions. |
-| [3.7](https://github.com/ipersids/devops-kubernetes/tree/main/.github/workflows) | [3.7](https://github.com/ipersids/devops-kubernetes/tree/3.7) | Improve the deployment so that each branch creates a separate environment. The main branch should still be deployed in the namespace project. |
-| [3.8](https://github.com/ipersids/devops-kubernetes/tree/main/.github/workflows) | [3.8](https://github.com/ipersids/devops-kubernetes/tree/3.8) | Create a new workflow so that deleting a branch deletes the environment. |
+| [3.1](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [release 3.1](https://github.com/ipersids/devops-kubernetes/tree/3.11) | Deploy the Ping-pong application to GKE. |
+| [3.2](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [3.2](https://github.com/ipersids/devops-kubernetes/tree/3.2) | Deploy the "Log output" and "Ping-pong" applications to GKE and expose them with Ingress. "Ping-pong" responds at `/pingpong`. |
+| [3.3](https://github.com/ipersids/devops-kubernetes-apps/tree/main/log_output) | [3.3](https://github.com/ipersids/devops-kubernetes/tree/3.3) | Replace the Ingress with Gateway API in the "Log output" and "Ping-pong" applications. |
+| [3.4](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [3.4](https://github.com/ipersids/devops-kubernetes/tree/3.4) | Move Ping-pong's counter increment handler to `/` and configure the HTTPRoute to rewrite `/pingpong` to `/`. |
+| [3.5](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [3.5](https://github.com/ipersids/devops-kubernetes/tree/3.5) | Configure the project to use Kustomize, and deploy it to Google Kubernetes Engine. |
+| [3.6](https://github.com/ipersids/devops-kubernetes-apps/tree/main/.github/workflows) | [3.6](https://github.com/ipersids/devops-kubernetes/tree/3.6) | Setup automatic deployment for the project using GitHub Actions. |
+| [3.7](https://github.com/ipersids/devops-kubernetes-apps/tree/main/.github/workflows) | [3.7](https://github.com/ipersids/devops-kubernetes/tree/3.7) | Improve the deployment so that each branch creates a separate environment. The main branch should still be deployed in the namespace project. |
+| [3.8](https://github.com/ipersids/devops-kubernetes-apps/tree/main/.github/workflows) | [3.8](https://github.com/ipersids/devops-kubernetes/tree/3.8) | Create a new workflow so that deleting a branch deletes the environment. |
 | [3.9](#DBaaS-vs-DIY) | [3.9](https://github.com/ipersids/devops-kubernetes/tree/3.9) | Do a pros/cons comparison of the DBaaS and DIY solutions. |
-| [3.10](https://github.com/ipersids/devops-kubernetes/tree/main/todo_cron_db_backup) | [3.10](https://github.com/ipersids/devops-kubernetes/tree/3.10) | Create a CronJob that makes a backup of your todo database (once per 24 hours) and saves it to Google Object Storage. |
-| [3.11](https://github.com/ipersids/devops-kubernetes/tree/main/todo_backend) | [release 3.11](https://github.com/ipersids/devops-kubernetes/tree/3.11.11) | Set sensible resource requests and limits for the project. |  
+| [3.10](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_cron_db_backup) | [3.10](https://github.com/ipersids/devops-kubernetes/tree/3.10) | Create a CronJob that makes a backup of your todo database (once per 24 hours) and saves it to Google Object Storage. |
+| [3.11](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_backend) | [release 3.11](https://github.com/ipersids/devops-kubernetes/tree/3.11.11) | Set sensible resource requests and limits for the project. |  
 | [3.12](https://github.com/ipersids/devops-kubernetes/tree/main/assets/gke-logs-small.jpg) | [3.12](https://github.com/ipersids/devops-kubernetes/tree/3.12) | Add to your repository a picture of the logs when a new todo is created using Kubernetes Engine Monitoring. |  
-| [4.1](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.1](https://github.com/ipersids/devops-kubernetes/tree/4.1) | Create a ReadinessProbe for the Ping-pong application and another ReadinessProbe for Log output application. |  
-| [4.2](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.2](https://github.com/ipersids/devops-kubernetes/tree/4.2) | Create the required probes and endpoint for todo project. Add a button to your app that can be used to "break" the app. Ensure that once you "break" the app, the pod will be restarted soon and the app becomes healthy again. |  
+| [4.1](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [4.1](https://github.com/ipersids/devops-kubernetes/tree/4.1) | Create a ReadinessProbe for the Ping-pong application and another ReadinessProbe for Log output application. |  
+| [4.2](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [4.2](https://github.com/ipersids/devops-kubernetes/tree/4.2) | Create the required probes and endpoint for todo project. Add a button to your app that can be used to "break" the app. Ensure that once you "break" the app, the pod will be restarted soon and the app becomes healthy again. |  
 | [4.3](#ex-4-3) | [4.3](https://github.com/ipersids/devops-kubernetes/tree/4.3) | Start now Prometheus with Helm, and use port-forward to access the GUI website. Write a query that shows the number of pods created by StatefulSets in *prometheus* namespace. For the above setup the Value should be 3 different pods. |    
-| [4.4](https://github.com/ipersids/devops-kubernetes/tree/main/pingpong) | [4.4](https://github.com/ipersids/devops-kubernetes/tree/4.4) | Create an AnalysisTemplate for the Pingpong app that will follow the CPU usage of all containers in the namespace. If the CPU usage rate sum for the namespace increases above a set value (you may choose a good hardcoded value) within 5 minutes, revert the update. |    
-| [4.5](https://github.com/ipersids/devops-kubernetes/tree/main/todo_app) | [4.5](https://github.com/ipersids/devops-kubernetes/tree/4.5) | Add `PUT request to /todos/<id>` to the project. |    
-| [4.6](https://github.com/ipersids/devops-kubernetes/tree/main/broadcaster) | [4.6](https://github.com/ipersids/devops-kubernetes/tree/4.6) | Create a separate "broadcaster" service that sends todo status messages from NATS to Discord. It must scale to 6 replicas without sending duplicates. |    
-| [4.8](https://github.com/ipersids/devops-kubernetes/tree/main/.github/workflows/gitops-project.yaml) | [4.8](https://github.com/ipersids/devops-kubernetes/tree/4.8) | Move the project to use GitOps so that when you commit to the repository, the application is automatically updated. In this exercise, it is enough that the main branch is deployed to cluster. |    
+| [4.4](https://github.com/ipersids/devops-kubernetes-apps/tree/main/pingpong) | [4.4](https://github.com/ipersids/devops-kubernetes/tree/4.4) | Create an AnalysisTemplate for the Pingpong app that will follow the CPU usage of all containers in the namespace. If the CPU usage rate sum for the namespace increases above a set value (you may choose a good hardcoded value) within 5 minutes, revert the update. |    
+| [4.5](https://github.com/ipersids/devops-kubernetes-apps/tree/main/todo_app) | [4.5](https://github.com/ipersids/devops-kubernetes/tree/4.5) | Add `PUT request to /todos/<id>` to the project. |    
+| [4.6](https://github.com/ipersids/devops-kubernetes-apps/tree/main/broadcaster) | [4.6](https://github.com/ipersids/devops-kubernetes/tree/4.6) | Create a separate "broadcaster" service that sends todo status messages from NATS to Discord. It must scale to 6 replicas without sending duplicates. |    
+| [4.8](https://github.com/ipersids/devops-kubernetes-apps/tree/main/.github/workflows/gitops-project.yaml) | [4.8](https://github.com/ipersids/devops-kubernetes/tree/4.8) | Move the project to use GitOps so that when you commit to the repository, the application is automatically updated. In this exercise, it is enough that the main branch is deployed to cluster. |    
 | [4.9](https://github.com/ipersids/devops-kubernetes/tree/main/deploy/project/overlays) | [4.9](https://github.com/ipersids/devops-kubernetes/tree/4.9) | Create separate production and staging environments. Each commit to main deploys to staging, each tagged commit deploys to production. |   
 | [4.10](https://github.com/ipersids/devops-kubernetes-apps/tree/v0.0.1) | [4.10](https://github.com/ipersids/devops-kubernetes/tree/4.10) | Finalize the Project setup so that it uses different repositories for the code and configurations. |    
+| [5.1](https://github.com/ipersids/devops-kubernetes/tree/main/dummysite-controller/manifests) | [5.1](https://github.com/ipersids/devops-kubernetes/tree/5.1) | Create a DummySite [custom resource definition](https://github.com/ipersids/devops-kubernetes-apps/tree/main/dummysite-controller) that can be used to create an HTML page from any URL. |       
 
 
 <details>
