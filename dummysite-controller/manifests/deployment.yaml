@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dummysite-dep
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dummysite
+  template:
+    metadata:
+      labels:
+        app: dummysite
+    spec:
+      serviceAccountName: dummysite-account
+      containers:
+        - name: dummysite
+          image: ipersids/dummysite-controller:0.1
